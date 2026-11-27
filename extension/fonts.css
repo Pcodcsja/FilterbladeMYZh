@@ -1,0 +1,29 @@
+@font-face {
+  font-family: "FilterBlade Pico";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/Pico-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "FilterBlade MiSans SC";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/MiSans-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "FilterBlade MiSans TC";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/MiSansTC-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root[data-filterblade-zh-font="pico"] {
+  --filterblade-zh-font-choice: "FilterBlade Pico";
+}
+
+:root[data-filterblade-zh-font="misans"] {
+  --filterblade-zh-font-choice: "FilterBlade MiSans SC";
+}
+
+:root[data-filterblade-zh-font="misans"]:is([data-filterblade-zh-language="zh-TW"], [lang="zh-TW"]) {
+  --filterblade-zh-font-choice: "FilterBlade MiSans TC";
+}

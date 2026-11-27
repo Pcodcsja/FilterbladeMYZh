@@ -1,0 +1,34 @@
+/* Put the locale's CJK font ahead of the platform fallback for Chinese glyphs. */
+:root[data-filterblade-zh-language="zh-CN"] {
+  --filterblade-zh-font: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+
+:root[data-filterblade-zh-language="zh-TW"] {
+  --filterblade-zh-font: "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", sans-serif;
+}
+
+:is(.filterblade-zh-active, [data-filterblade-zh-font]) :is(body, button, input, select, textarea, label, summary, h1, h2, h3, h4, th, td) {
+  font-family: var(--filterblade-zh-font-choice, Arial), var(--filterblade-zh-font, sans-serif) !important;
+}
+
+/* The site's inline hint otherwise starts beside the sound number. */
+.filterblade-zh-active .VisualUtilityItemHoverDiv
+  .VisualUtilityItemHoverBoxLabelBlue + .VisualItem_HoverBox_MainText {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Keep the English text in innerText for FilterBlade's toast deduplication. */
+.filterblade-zh-active .smallMessageBox[data-filterblade-zh-toast],
+.filterblade-zh-active .smallMessageBox[data-filterblade-zh-toast] > label {
+  font-size: 0;
+  line-height: 0;
+}
+
+.filterblade-zh-active .smallMessageBox[data-filterblade-zh-toast]::after {
+  content: attr(data-filterblade-zh-toast);
+  display: block;
+  font-size: 1rem;
+  line-height: normal;
+  white-space: pre-line;
+}

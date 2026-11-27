@@ -1,0 +1,110 @@
+source	target
+Reforges a rare item with new random modifiers	重铸一件稀有物品，生成新的随机词缀。
+Randomises the values of the random modifiers on an item	随机重置物品上随机词缀的数值
+Removes a random Suffix modifier and adds a random rare-only modifier to a rare map item	移除稀有地图上的一个随机后缀，并添加一个随机的稀有地图专属词缀。
+Creates an imprint of an item for later restoration The imprint can't be applied to Fractured Items	制作物品的拓印，供日后恢复。\n拓印无法用于破裂物品。
+Restores an imprinted item onto the original Can't be applied to Fractured Items	使用拓印将物品恢复至拓印时的状态。\n无法用于破裂物品。
+Trade coins to Cadiro Perandus.	将金币交给卡迪罗·普兰德斯以交易。
+Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps.	可在卡西娅处与其他精华油组合，为戒指或项链附魔，也可修饰菌潮地图。
+Can be combined with other Oils at Cassia to enchant corrupted Rings, Amulets or Blighted Maps.	可在卡西娅处与其他精华油组合，为已腐化的戒指或项链附魔，也可用于已腐化的菌潮地图。
+Can be combined with other Oils at Cassia to enchant Amulets.	可在卡西娅处与其他精华油组合，为项链附魔。
+The Labyrinth's rewards have been enriched.	迷宫掉落更丰厚的奖励。
+The Divine Font can be used additional times.	可额外使用神圣之泉。
+The Divine Font will offer additional Corrupted Gem crafting options.	神圣之泉会提供额外的腐化宝石制作选项。
+Corrupts the Essences trapping a monster, modifying them unpredictably	腐化囚禁怪物的精华，使其发生不可预测的改变。
+Downgrades a map on the Atlas	降低异界图鉴中一张地图的阶级。
+Unique Boss deals 10% increased Damage Unique Boss has 10% increased Attack and Cast Speed Unique Boss has 10% increased Life Unique Boss has 20% increased Area of Effect	传奇首领的伤害提高 10%\n传奇首领的攻击和施法速度提高 10%\n传奇首领的生命提高 10%\n传奇首领的技能效果区域扩大 20%
+Upgrades a normal item to a rare item	将一件普通物品升级为稀有物品。
+A collection of unknown Threads	一组未知丝线。
+A collection of unknown Astrolabes	一组未知星盘。
+A collection of unknown exotic Exalted Orbs	一组未知的特殊崇高石。
+Enshrouds Unique Quivers	雾隐传奇箭袋。
+Enshrouds Unique Gloves	雾隐传奇手套。
+Enshrouds Unique Boots	雾隐传奇鞋子。
+Enshrouds Unique Helmets	雾隐传奇头盔。
+Enshrouds Unique Shields	雾隐传奇盾牌。
+Enshrouds Unique Body Armours	雾隐传奇胸甲。
+Can be used at the Horticrafting bench in your hideout.	可在藏身处的庄园工艺台使用。
+Threads an Expedition Encounter into an Area	将一场先祖秘藏遭遇战编织进一个区域。
+Threads Abysses into an Area	将深渊编织进一个区域。
+Threads Breaches into an Area	将裂隙编织进一个区域。
+Threads Ritual Altars into an Area	将驱灵祭坛编织进一个区域。
+Threads an Ultimatum Encounter into an Area	将一场致命贪婪遭遇战编织进一个区域。
+Threads Legion Encounters into an Area	将军团遭遇战编织进一个区域。
+Threads a Blight Encounter into an Area	将一场菌潮遭遇战编织进一个区域。
+Threads capturable Beasts into an Area	将可捕获的野兽编织进一个区域。
+Threads the Immortal Syndicate into an Area	将不朽辛迪加编织进一个区域。
+Threads Temporal Incursions into an Area	将时空穿越编织进一个区域。
+These can be brought to Tujen to refresh his vendor inventory.	交给图恩可刷新他的商店货品。
+These can be brought to Rog to refresh his vendor inventory.	交给罗格可刷新他的商店货品。
+These can be brought to Gwennen to take a chance on a rare equipment item.	交给桂温妮可赌一件装备。
+These can be brought to Dannig to refresh his vendor inventory.	交给丹尼格可刷新他的商店货品。
+Can be placed in the Divine Font to allow enchantment of corrupted gloves, boots, helmets or belts.	可放入神圣之泉，给已腐化的手套、鞋子、头盔或腰带附魔。
+Can be combined with other Oils at Cassia to enchant mirrored Rings, Amulets or Blighted Maps.	可在卡西娅处与其他精华油组合，为已镜像的戒指或项链附魔，也可用于已镜像的菌潮地图。
+Will be Consumed when you level up to create an Acceleration Shrine	升级时消耗，生成一座加速神殿。
+Will be Consumed when you Die to make each nearby enemy permanently take 25% more Damage	死亡时消耗，使附近每个敌人受到的伤害永久总增 25%。
+Will be Consumed when you Die to add 300% of lost Experience to Gems	死亡时消耗，为宝石提供相当于失去经验 300% 的经验值。
+Will be Consumed when you reach 25% of Life to cause 100% of Damage taken to be Recouped as Life for 4 seconds	生命降至 25% 时消耗，在 4 秒内将所受伤害的 100% 转化为生命补偿。
+20% increased bonuses gained from Equipped Gloves 20% reduced bonuses gained from Equipped Boots	装备的手套提供的加成提高 20%\n装备的鞋子提供的加成降低 20%
+10% reduced Attributes 40% increased Global Defences	属性降低 10%\n全局防御提高 40%
+Debuffs on you expire 30% faster Buffs on you expire 30% slower	你身上的减益消逝速度加快 30%\n你身上的增益消逝速度减慢 30%
+Spells Cost +8% of Life Spells deal added Chaos Damage equal to 2% of your maximum Life	法术额外消耗 8% 生命\n法术附加相当于最大生命 2% 的混沌伤害
+Non-instant Mana Recovery from Flasks is also Recovered as Life 25% reduced Mana Recovery from Flasks	药剂的非立即魔力回复也会回复生命\n药剂的魔力回复降低 25%
+Fire at most 1 Projectile Projectiles Fork Projectiles Chain an additional time	最多发射 1 个投射物\n投射物会分裂\n投射物额外连锁 1 次
+Auras from your Skills which affect Allies also affect Enemies 15% increased Reservation Efficiency of Skills	你的技能中影响友军的光环也会影响敌人\n技能的保留效能提高 15%
+Enchants a Map to substitute 7 Monster Packs in Area with Syndicate Members Pack Monsters revive after Final Map Boss has been slain	给地图附魔，将区域内 7 群怪物替换为辛迪加成员。\n击败最终地图首领后，这些怪物会复活。
+Enchants a Map to substitute 15 Monster Packs in Area with Packs that do not drop items Pack Monsters grant increased Item Rarity when slain, up to 400%, decaying over time	给地图附魔，将区域内 15 群怪物替换为不掉落物品的怪物群。\n击败这些怪物会提高物品稀有度，最多提高 400%，加成随时间递减。
+Enchants a Map to substitute 11 Monster Packs in Area with Fungal Shamans Pack Monsters that die when Rare spread Modifiers to other Rare Monsters in Area	给地图附魔，将区域内 11 群怪物替换为菌类萨满。\n这些怪物以稀有品质死亡时，会将词缀传播给区域内其他稀有怪物。
+Enchants a Map to substitute 18 Monster Packs in Area with a single meaty Monster	给地图附魔，将区域内 18 群怪物分别替换为一只血肉怪物。
+Enchants a Map to substitute 11 Monster Packs in Area with Wildwood Fiends Pack Leaders Empower Map Bosses with Wildwood Wisps when slain	给地图附魔，将区域内 11 群怪物替换为荒林魔怪。\n击败这些怪物群的头目时，荒林萤光会强化地图首领。
+Enchants a Map to substitute 11 Monster Packs in Area with Packs that cannot drop Equipment, Flasks or Tinctures	给地图附魔，将区域内 11 群怪物替换为无法掉落装备、药剂或萃取物的怪物群。
+Enchants a Map to substitute 12 Monster Packs in Area with Packs that convert dropped Equipment to Gold	给地图附魔，将区域内 12 群怪物替换为会把掉落装备转换成金币的怪物群。
+Enchants a Map to substitute 17 Monster Packs in Area with harmless Toads	给地图附魔，将区域内 17 群怪物替换为无害的蟾蜍。
+Can be used as part of Allflame Crafting aboard The Sovereign.	可在君主号上用于异度之火制作。
+Enchants a Map to contain Alluring Temporal Incursions	给地图附魔，使其包含诱人的时空穿越。
+Enchants a Map to substitute 30 Monster Packs in Area with Doedre's Devoted	给地图附魔，将区域内 30 群怪物替换为德瑞的信徒。
+Enchants a Map to substitute 30 Monster Packs in Area with Difficult and Rewarding Packs which drop 300% increased Maps	给地图附魔，将区域内 30 群怪物替换为难度和奖励更高的怪物群，这些怪物掉落的地图数量提高 300%。
+Enchants a Map to substitute 5 Monster Packs in Area with Packs led by a Pantheon-Touched Rare Monster	给地图附魔，将区域内 5 群怪物替换为由受众神影响的稀有怪物率领的怪物群。
+Upgrades a normal item to rare or reforges a rare item, guaranteeing one property Weapon: Triggers Level 20 Spectral Spirits when Equipped, +3 to maximum number of Spectral Spirits Body Armour: You gain Onslaught for 6 seconds when Hit Helmet: Socketed Gems gain 50% of Physical Damage as extra Lightning Damage Gloves: Socketed Gems have 16% more Attack and Cast Speed Boots: 70% increased Mana Regeneration Rate while Shocked Shield: 25% chance to gain a Power Charge when you Block Quiver: Projectiles Pierce 2 additional Targets Amulet: 10% chance to Recover 10% of Mana when you use a Skill Ring: You and your Minions prevent +60% of Reflected Damage Belt: 10% increased Movement Speed during any Flask Effect	将普通物品升级为稀有物品，或重铸稀有物品，保证获得一条指定词缀。\n武器：装备时触发 20 级幽鬼之灵，幽鬼之灵数量上限 +3。\n胸甲：被击中时获得 6 秒猛攻。\n头盔：插槽中的宝石获得相当于物理伤害 50% 的额外闪电伤害。\n手套：插槽中的宝石攻击和施法速度总增 16%。\n鞋子：被感电时，魔力再生速度提高 70%。\n盾牌：格挡时有 25% 几率获得一个暴击球。\n箭袋：投射物穿透 2 个额外目标。\n项链：使用技能时有 10% 几率回复 10% 魔力。\n戒指：你和召唤生物额外防止 60% 的反射伤害。\n腰带：任意药剂生效期间，移动速度提高 10%。
+10% increased Experience Gain 20% increased Reward progress from Monster Kills Monsters deal 10% increased Damage Monsters have 10% increased Toughness for each time they have been Revived Monsters gain 50% increased Critical Strike Chance each time they are Revived Monsters gain +5% to Critical Strike Multiplier each time they are Revived	经验获取提高 10%。\n击败怪物获得的奖励进度提高 20%。\n怪物造成的伤害提高 10%。\n怪物每复活一次，坚韧提高 10%、暴击率提高 50%、暴击伤害加成 +5%。
+10% increased Experience Gain 20% increased Reward progress from Monster Kills Monsters deal 10% increased Damage Monsters have 10% increased Toughness for each time they have been Revived Monsters have 5% increased Attack and Cast Speed for each time they have been Revived	经验获取提高 10%。\n击败怪物获得的奖励进度提高 20%。\n怪物造成的伤害提高 10%。\n怪物每复活一次，坚韧提高 10%，攻击与施法速度提高 5%。
+10% increased Experience Gain 20% increased Reward progress from Monster Kills Monsters deal 10% increased Damage Monsters have 10% increased Toughness for each time they have been Revived Monsters have 10% increased Accuracy Rating for each time they have been Revived Monsters have 5% increased Area of Effect for each time they have been Revived	经验获取提高 10%。\n击败怪物获得的奖励进度提高 20%。\n怪物造成的伤害提高 10%。\n怪物每复活一次，坚韧提高 10%、命中值提高 10%、效果范围扩大 5%。
+10% increased Experience Gain 20% increased Reward progress from Monster Kills Monsters deal 10% increased Damage Monsters have 10% increased Toughness for each time they have been Revived Monsters Penetrate 3% of Enemy Elemental Resistances for each time they have been Revived	经验获取提高 10%。\n击败怪物获得的奖励进度提高 20%。\n怪物造成的伤害提高 10%。\n怪物每复活一次，坚韧提高 10%，额外穿透敌人 3% 元素抗性。
+10% increased Experience Gain 20% increased Reward progress from Monster Kills Monsters deal 10% increased Damage Monsters have 10% increased Toughness for each time they have been Revived Monsters gain 5% of Physical Damage as Extra Chaos Damage for each time they have been Revived	经验获取提高 10%。\n击败怪物获得的奖励进度提高 20%。\n怪物造成的伤害提高 10%。\n怪物每复活一次，坚韧提高 10%，并额外获得相当于物理伤害 5% 的混沌伤害。
+Combine 10 Crescent Splinters to create The Maven's Writ.	集齐 10 个新月裂片可合成释界之令。
++25 to maximum Life per Allocated Journey Tattoo of the Body	每个已配置的躯体的历练纹身使最大生命 +25。
++30 to maximum Mana per Allocated Journey Tattoo of the Mind	每个已配置的心智的历练纹身使最大魔力 +30。
++40 to maximum Energy Shield per Allocated Journey Tattoo of the Soul	每个已配置的灵魂的历练纹身使最大能量护盾 +40。
+The Shaper's Realm is level 85 The Shaper's full power is unleashed in The Shaper's Realm	塑者之界的区域等级为 85。\n塑界者在塑者之界释放全部力量。
+The Shaper's Realm is level 85 The Shaper's and The Elder's full power are unleashed in The Shaper's Realm	塑者之界的区域等级为 85。\n塑界者和裂界者在塑者之界释放全部力量。
+The Eye of the Storm is level 85 Sirus' full power is unleashed in The Eye of the Storm	风暴之眼的区域等级为 85。\n希鲁斯在风暴之眼释放全部力量。
+The Cortex is level 85 Venarius' full power is unleashed in the Cortex	深沉记忆的区域等级为 85。\n维纳留斯在深沉记忆释放全部力量。
+The Absence of Mercy and Empathy is level 85 The Maven's full power is unleashed in The Absence of Mercy and Empathy	释界竞技场的区域等级为 85。\n释界在此释放全部力量。
+The Absence of Symmetry and Harmony is level 85 The Eater of Worlds' full power is unleashed in The Absence of Symmetry and Harmony	吞噬天地竞技场的区域等级为 85。\n吞噬天地在此释放全部力量。
+The Absence of Patience and Wisdom is level 85 The Searing Exarch's full power is unleashed in The Absence of Patience and Wisdom	焚界者竞技场的区域等级为 85。\n焚界者在此释放全部力量。
+The Moment of Trauma is level 85 The Incarnation of Fear's full power is unleashed in The Moment of Trauma	创伤记忆首领区域的等级为 85。\n恐惧化身在此释放全部力量。
+The Moment of Reverence is level 85 The Incarnation of Dread's full power is unleashed in The Moment of Reverence	敬畏记忆首领区域的等级为 85。\n惊惧化身在此释放全部力量。
+The Moment of Loneliness is level 85 The Incarnation of Neglect's full power is unleashed in The Moment of Loneliness	孤独记忆首领区域的等级为 85。\n漠视化身在此释放全部力量。
+Upgrades a normal item to rare or reforges a rare item, guaranteeing one property Properties restricted to item level 15 One Hand Weapon: 1% chance to deal Double Damage against Enemies for each type of Ailment you have inflicted on them Two Hand Weapon: 2% chance to deal Double Damage against Enemies for each type of Ailment you have inflicted on them Body Armour: 70-90% increased Global Defences if there are no Defence Modifiers on other Equipped Items Helmet: +6 to Level of Socketed Gems while there is a single Gem Socketed in this Item Gloves: 5% increased Attack and Cast Speed for each Enemy within 6 metres, up to a maximum of 30% Boots: 5% increased Movement Speed for each Enemy within 6 metres, up to a maximum of 50% Shield: 2-4% of Armour applies to Fire, Cold and Lightning Damage taken from Hits if you have Blocked Recently Quiver: Projectiles can Chain from any number of additional targets in Close Range Amulet: 40-60% increased Duration of Ailments of types you haven't inflicted Recently Ring: Right ring slot: Shockwave has +1 to Cooldown Uses, Left ring slot: Skills supported by Unleash have +1 to maximum number of Seals Belt: Equipped Magic Flasks have 30% increased effect on you if no Flasks are Adjacent to them	将普通物品升级为稀有物品，或重铸稀有物品，保证获得一条指定词缀。随机词缀限制在 15 物等。\n单手武器：对敌人每施加一种异常状态，对该敌人造成双倍伤害的几率提高 1 个百分点。\n双手武器：对敌人每施加一种异常状态，对该敌人造成双倍伤害的几率提高 2 个百分点。\n胸甲：其他已装备物品无防御词缀时，全局防御提高 70–90%。\n头盔：只镶嵌一颗宝石时，插槽中的宝石等级 +6。\n手套：6 米内每有一个敌人，攻击和施法速度提高 5%，最多提高 30%。\n鞋子：6 米内每有一个敌人，移动速度提高 5%，最多提高 50%。\n盾牌：近期格挡过时，2–4% 的护甲也作用于受到的火焰、冰霜和闪电击中伤害。\n箭袋：投射物可从近距离内任意数量的额外目标连锁。\n项链：近期未施加过的异常状态类别，其持续时间提高 40–60%。\n戒指：右戒指槽使震波的冷却使用次数 +1，左戒指槽使释出辅助技能的封印上限 +1。\n腰带：不与其他药剂相邻的已装备魔法药剂，对你的效果提高 30%。
+Trigger level 1 Summon Spirit of Kaom Skill when a Totem dies while a Unique Enemy is in your Presence	当传奇敌人处于你的影响范围内且图腾死亡时，触发 1 级召唤卡鲁伊王冈姆之灵。
++1% to maximum Fire Resistance	火焰抗性上限 +1%。
+Trigger level 1 Summon Spirit of Akoya Skill when you reach Maximum Rage while a Unique Enemy is in your Presence	当传奇敌人处于你的影响范围内且你达到怒火上限时，触发 1 级召唤阿科亚之灵。
+Trigger level 1 Summon Spirit of Kahuturoa Skill when you take a Critical Strike from a Unique Enemy	受到传奇敌人的暴击时，触发 1 级召唤卡胡图罗亚之灵。
+Trigger level 1 Summon Spirit of Ikiaho Skill when you use a Travel Skill while a Unique Enemy is in your Presence	当传奇敌人处于你的影响范围内且你使用位移技能时，触发 1 级召唤伊基亚霍之灵。
++1% to maximum Cold Resistance	冰霜抗性上限 +1%。
+Trigger level 1 Summon Spirit of Ahuana Skill when you Suppress Spell Damage from a Unique Enemy	压制传奇敌人的法术伤害时，触发 1 级召唤阿胡阿娜之灵。
+Trigger level 1 Summon Spirit of Maata Skill when you reach Low Life while a Unique Enemy is in your Presence	当传奇敌人处于你的影响范围内且你进入低血时，触发 1 级召唤玛塔之灵。
++1% to maximum Lightning Resistance	闪电抗性上限 +1%。
++4% to Chaos Resistance	混沌抗性 +4%。
++3% to all Elemental Resistances	所有元素抗性 +3%。
++4 to all Attributes	所有属性 +4。
++3% to Item Rarity	物品稀有度 +3%。
++1 to Level of all Strength Skill Gems	所有力量技能宝石等级 +1。
++1% to maximum Fire Resistance +1 to Maximum Endurance Charges	火焰抗性上限 +1%。\n耐力球数量上限 +1。
++1 to Level of all Dexterity Skill Gems	所有敏捷技能宝石等级 +1。
++1% to maximum Cold Resistance +1 to Maximum Frenzy Charges	冰霜抗性上限 +1%。\n狂怒球数量上限 +1。
++1 to Level of all Intelligence Skill Gems	所有智慧技能宝石等级 +1。
++1% to maximum Lightning Resistance +1 to Maximum Power Charges	闪电抗性上限 +1%。\n暴击球数量上限 +1。
+2% increased Recovery Rate of Life, Mana and Energy Shield per Tribe for which you have an allocated Tattoo	每有一个部族已配置纹身，生命、魔力和能量护盾回复速度提高 2%。
++2% to all maximum Resistances	所有抗性上限 +2%。
+Upgrades a normal item to rare or reforges a rare item, guaranteeing one property Belt: You are affected by Delirium Fog	将普通物品升级为稀有物品，或重铸稀有物品，保证获得一条指定词缀。\n腰带：你受到惊悸迷雾影响。

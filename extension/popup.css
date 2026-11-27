@@ -1,0 +1,20 @@
+:root {
+  color-scheme: dark;
+  font: 14px/1.5 system-ui, sans-serif;
+  color: #f3ede1;
+  background: #1a1714;
+}
+
+:root:lang(zh-CN), option:lang(zh-CN) { font-family: system-ui, "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+:root:lang(zh-TW), option:lang(zh-TW) { font-family: system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", sans-serif; }
+:root[data-filterblade-zh-font] { font-family: var(--filterblade-zh-font-choice), system-ui, sans-serif; }
+
+body { width: 270px; margin: 0; }
+main { border-top: 3px solid #bd995c; padding: 14px 18px 17px; }
+h1 { margin: 0 0 13px; font-size: 19px; }
+h1 span, a { color: #e2be7e; }
+label { display: block; margin-bottom: 5px; font-weight: 600; }
+select { width: 100%; padding: 6px 8px; margin-bottom: 12px; font: inherit; color: inherit; background: #282320; border: 1px solid #73644c; border-radius: 4px; }
+p { margin: 7px 0 12px; color: #c5bcaf; font-size: 12px; }
+.author-watermark { margin-top: 9px; text-align: right; color: #b6a58d; font-size: 11px; letter-spacing: .04em; }
+a { text-underline-offset: 3px; }

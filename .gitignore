@@ -1,0 +1,6 @@
+/FilterBlade-PoE1-ZH-v*.zip
+/.live-audit.log
+__pycache__/
+*.pyc
+/extension/fonts/MiSans-Regular.ttf
+/extension/fonts/MiSansTC-Regular.ttf
