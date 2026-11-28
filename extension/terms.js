@@ -2846,7 +2846,7 @@ globalThis.FilterBladeZhTerms = Object.freeze({
   "Memory Fragment III": "记忆碎片III",
   "Memory Fragment IV": "记忆碎片IV",
   "Memory Fragment IX": "记忆碎片IX",
-  "Memory Fragment V": "记忆碎片IV",
+  "Memory Fragment V": "记忆碎片V",
   "Memory Fragment VI": "记忆碎片VI",
   "Memory Fragment VII": "记忆碎片VII",
   "Memory Fragment VIII": "记忆碎片VIII",

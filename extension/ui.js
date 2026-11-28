@@ -191,7 +191,7 @@ Recipes & Linked Gear	商店配方与连孔装备
 Regular Rares	常规稀有装备
 Veiled Rares	隐匿稀有装备
 Crafting Bases	制作基底
-Memory Stranded	带回忆束丝的装备
+Memory Stranded	带记忆丝缕的装备
 Fractured & Synth	破裂与追忆装备
 Gear - Exotic	特殊装备
 Leveling	练级掉落
@@ -204,7 +204,7 @@ Vendor Recipes, Chromatics, 5-Links and 6-Links	商店配方、幻色石配方�
 Endgame rares that drop either without any special properties	终局掉落的常规稀有装备。
 Endgame rares that drop with a Veiled modifier	终局掉落且带有隐匿词缀的稀有装备。
 Normal, magic and rare gear that drops with an optimal type and itemlevel for crafting	适合制作的普通、魔法与稀有装备，按基底和物品等级筛选。
-Items with memory strands - these items are vastly better rolled and have better crafting outcomes	带回忆束丝的装备，掉落时的词缀和后续制作效果通常更好。
+Items with memory strands - these items are vastly better rolled and have better crafting outcomes	带记忆丝缕的装备，掉落时的词缀和后续制作效果通常更好。
 Rare items with either fractured or synthesized mods	带破裂词缀或追忆词缀的稀有装备。
 All kind of normal, magic and rare gear - such as abyss belts, influenced items, items with special mods, corrupted items	包含深渊腰带、势力装备、带特殊词缀或已腐化的装备，涵盖普通、魔法和稀有品质。
 All kind of leveling rules, including leveling currency	各类练级规则，包括练级通货。
@@ -308,6 +308,33 @@ Loot Simulator Configuration	掉落模拟器设置
 No simulator data found. Please try again.	未找到模拟数据，请重试。
 from inGame in PoE	从 PoE 游戏中导入
 Configure item	配置物品
+Drop every item...	让所有模拟掉落物品具有所选属性
+Synthesized	追忆物品
+Influenced	势力物品
+Press Ctrl + C while hovering over an item in your PoE inventory to export it.	在 PoE 游戏内，将鼠标移到物品栏中的物品上，按 Ctrl + C 复制物品信息。
+You can then also always paste it directly into the search bar at the top!	也可以直接粘贴到网页顶部的搜索栏。
+Please note that this cannot detect certain values:	导入功能无法识别以下属性或物品：
+Itemized Bestiary Beasts	封存成物品的猎魔魔物
+Any item copied from non-english PoE game clients	从非英文 PoE 客户端复制的物品
+Find in Customizer	在自定义中定位
+View inactive rules	查看未启用的规则
+No active rule matches this item.	当前没有启用的规则匹配此物品。
+Maybe you were looking for one of these inactive rules:	以下是可能匹配的未启用规则。
+No matching rules found in Customizer.	在自定义中找不到匹配的规则。
+Untiered Uniques	未分档的传奇物品
+Map Icon:	小地图图标：
+Temporary	短暂
+No Sound	无音效
+Positional	位置音效
+Game & Community Sounds	游戏和社区音效
+Custom Sound Setup	自定义音效设置
+Note that this is only a local browser utility. This does NOT upload anything to be saved on the FilterBlade servers.	音效文件只在当前浏览器标签页中使用，不会上传到 FilterBlade 服务器。
+The sound files uploaded here are lost upon browser tab refresh. Only their names that are inserted into the filter will be saved.	刷新标签页会清除已载入的音效文件。过滤器只会保存填入的文件名。
+Add new sound	添加音效
+Upload new sound file	载入音效文件
+This will only locally load the file into the Browser. Its content will not be saved beyond this session.	文件仅载入当前浏览器标签页，刷新后需重新载入。
+Clear all	全部清除
+Play	播放
 Configure item in simulator	在模拟器中设置物品
 to adjust it as you want.	以便按需调整。
 Level:	等级：
@@ -346,6 +373,9 @@ ItemLevel:	物品等级：
 DropLevel:	掉落等级：
 GemLevel:	宝石等级：
 MapTier:	地图阶级：
+MemStrands:	记忆丝缕：
+MemoryStrands:	记忆丝缕：
+Memory Strands	记忆丝缕
 StackSize:	堆叠数量：
 Quality:	品质：
 BaseType:	基底类型：
@@ -400,6 +430,20 @@ Start customizing and head over to the 'Export to PoE' screen once you're done.	
 Start customizing and head over to the Advanced -> 'My Modules' once you're done.	完成自定义后，前往「高级 → 我的模块」。
 Name	名称
 Filter name	过滤器名称
+Filter name (required)	过滤器名称（必填）
+Description (optional)	说明（选填）
+Filter verified!	过滤器验证通过
+The filter syntax has been validated and common expensive items were checked to be shown.	已验证过滤器语法，并确认常见高价值物品会显示。
+Auto Upload	自动上传
+Save & Auto Upload	保存并自动上传
+(every 4 hours)	（每 4 小时）
+Upload once	上传一次
+Save & Upload once	保存并上传一次
+Save & Download	保存并下载
+<Create new Sync-Target>	〈创建新的同步目标〉
+Only available if you saved your filter	保存过滤器后即可使用
+Already active!	已启用
+Warning: Without saving, you will not be able to modify this filter in the future! You cannot import the filter back into FilterBlade!	请先保存以便日后继续编辑。从这里导出的过滤器文件无法重新导入 FilterBlade。
 Finish	完成
 Done	完成
 Premium feature	付费功能
@@ -683,6 +727,9 @@ Gemcutter's Prism	宝石匠的棱镜
 Jeweller's Orbs	工匠石
 Build & Special-Item Recipes	流派与特殊物品配方
 +1 Skill Gem Recipes	+1 技能宝石配方
+Stacked Divination Cards	堆叠命运卡
+Divination Cards New	新增命运卡
+Untiered Divination Cards	未分档命运卡
 Niche and NOT recommended recipes	小众配方（不推荐）
 Glassblower's Bauble	玻璃弹珠
 Gold	金币
@@ -690,9 +737,38 @@ Current League: Covens of Umbra	当前赛季：黑影巫会
 Covens of Umbra	黑影巫会
 Viscera	内脏
 Unidentified Item Tiers	未鉴定物品分档
-Rank A	A级
-Rank B	B级
-Rank C	C级
+Rank A	A 档
+Rank B	B 档
+Rank C	C 档
+Rank D	D 档
+Rank E	E 档
+Show ALL by class	按类别显示全部
+Show ALL by rank	按分档显示全部
+Select brush:	选择要分配的档位：
+Lock	锁定
+Defence Types	防御类型
+ES / Evasion	能量护盾／闪避
+Evasion / Armour	闪避／护甲
+Armour / ES	护甲／能量护盾
+Armour Classes	护甲类别
+Weapon Classes	武器类别
+Misc Classes	其他类别
+All	全部
+Ranks	分档
+Sets	物品组
+Atlas	异界图鉴
+Leagues & Talismans	赛季玩法与魔符
+Talisman	魔符
+Heist	夺宝
+Expedition	探险
+Ritual	仪式
+Breach	裂隙
+Kalandra	卡兰德
+Mirage	幻境
+Non-drop	非掉落物品
+'Locks' the whole section. Locked items will not change tier due to filter updates.	锁定整个分类。过滤器更新时，已锁定物品的档位会保留。
+When disabled (default): items you move/change are treated as locked	关闭时（默认），你手动调档的物品会被锁定。
+When enabled: every item in the list is locked. Everything will stay exactly as you see.	开启时，列表中的所有物品都会锁定在当前档位。
 Untiered	未分档
 Allflame Embers & Map Enchant Currency	异度余烬与地图附魔通货
 Fated Item Treatment	宿命物品处理
@@ -751,7 +827,7 @@ Weapons and Armours	武器与护甲
 Endgame - Special Bases & Crafting	终局：特殊基底与制作
 Valuable Basetypes (poe.ninja)	高价值基底（poe.ninja）
 Exotic Basetypes	特殊基底
-Memory-Stranded Items	记忆搁浅物品
+Memory-Stranded Items	带记忆丝缕的物品
 High Level Crafting Bases	高物等制作基底
 Control IF and HOW a tier is shown	设置分档是否显示及其外观
 Enable&Disable Tiers	启用或停用分档
@@ -1406,14 +1482,15 @@ Expensive Crafting Bases ilvl 85	高价制作基底（85 物等）
 Expensive Crafting Bases ilvl 84	高价制作基底（84 物等）
 Expensive Crafting Bases ilvl 83	高价制作基底（83 物等）
 Rank A - Apex bases	A 档巅峰基底
+Apex Tier Bases	巅峰基底
 Rank B - Valuable and unobtainable	B 档高价及已绝版基底
 Rank C - High tier	C 档高阶基底
 Rank D - Mid tier	D 档中阶基底
 Rank E - Leveling and Low Value	E 档升级用及低价基底
-Rank A, high strands	A 档高回忆束丝物品
-Rank B, high strands	B 档高回忆束丝物品
-Rank C, high strands	C 档高回忆束丝物品
-Rank D, high strands, High	D 档高回忆束丝物品（高档）
+Rank A, high strands	A 档：记忆丝缕数量较多
+Rank B, high strands	B 档：记忆丝缕数量较多
+Rank C, high strands	C 档：记忆丝缕数量较多
+Rank D, high strands, High	D 档：记忆丝缕数量较多
 Rank D/Untiered	D 档及未分档
 Rank A - influenced	A 档势力物品
 Rank C - influenced	C 档势力物品
@@ -1439,7 +1516,7 @@ Rank D - Veiled	D 档隐匿装备
 5-Links: Endgame	终局五连装备
 4-Links: Early Endgame	终局前期四连装备
 Unid.Tier 5 Exotics	第 5 档未鉴定特殊基底
-Stranded Exotics	带回忆束丝的特殊基底
+Stranded Exotics	带记忆丝缕的特殊基底
 Fractured exotics	带破裂词缀的特殊基底
 Mirage Stygian	幻境{Stygian Vise}
 Stygian Vise, High ItemLevel	高物等{Stygian Vise}
@@ -1468,8 +1545,8 @@ Veiled - 2 mods 1 item	同一物品带 2 条隐匿词缀
 Enchanted items	附魔物品
 Fractured+Veiled Items	带破裂与隐匿词缀的物品
 Fractured Exotic Classes	特殊类别的破裂物品
-Memory Strands and Veiled Mod	带回忆束丝与隐匿词缀
-Memory Strands and Fractured Mod	带回忆束丝与破裂词缀
+Memory Strands and Veiled Mod	带记忆丝缕与隐匿词缀
+Memory Strands and Fractured Mod	带记忆丝缕与破裂词缀
 Identified Mods: Necropolis	已鉴定词缀：魔影墓场
 Incursion Fractured items	带穿越词缀的破裂物品
 High Level Flasks - iLvl 85	高物等药剂（85 物等）
@@ -1679,6 +1756,7 @@ DoT Sceptres	持续伤害词缀权杖
 Top Elemental Caster Weapons	高档元素法术词缀武器
 Small Armours	小件护具
 AW: Default Mode	{Animate Weapon}：默认模式
+Animate weapon (normal)	幻化武器（普通）
 AW: Ranged Arms	{Animate Weapon of Ranged Arms}
 AW: Cloak	{Animate Weapon}：搭配{Cloak of Tawm'r Isley}
 AW: Cloak + Ranged	{Animate Weapon of Ranged Arms}：搭配{Cloak of Tawm'r Isley}

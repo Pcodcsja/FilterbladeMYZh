@@ -1,4 +1,7 @@
 source	target
+Consumes all Memory Strands on an item to attempt to upgrade the tier of explicit modifiers based on the number of Memory Strands consumed	消耗一件物品上剩余的全部记忆丝缕，\n根据消耗的记忆丝缕数量，尝试升级外延词缀的等阶
+Modifies a Memory influenced Map, causing Items found to have more Memory Strands, but fewer Items drop	可以修改一张回忆影响的地图，使掉落的\n物品减少，但找到的物品会含有更多记忆丝缕。
+Randomises the number of Memory Strands on a normal Equipment Item	使一件普通装备物品上的记忆丝缕数值随机化
 Reforges a rare item with new random modifiers	重铸一件稀有物品，生成新的随机词缀。
 Randomises the values of the random modifiers on an item	随机重置物品上随机词缀的数值
 Removes a random Suffix modifier and adds a random rare-only modifier to a rare map item	移除稀有地图上的一个随机后缀，并添加一个随机的稀有地图专属词缀。

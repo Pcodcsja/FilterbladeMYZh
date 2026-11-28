@@ -1,15 +1,15 @@
-# FilterBlade PoE1 中文
+# FilterBlade 中文
 
 Chrome、Edge 和支持本地扩展的 Codex 内置浏览器可使用此 Manifest V3 扩展。打开 [FilterBlade PoE1](https://www.filterblade.xyz/?game=Poe1) 后，点击工具栏的扩展图标，选择「简体中文（国服）」「繁體中文（台服）」或「English」。页面会立即更新，并记住下次使用的语言。
 
 ## 安装
 
-1. 解压 `FilterBlade-PoE1-ZH-v1.4.1.zip`。源码仓库中的 `extension` 目录也可直接加载。
+1. 解压 `FilterBlade-PoE1-ZH-v1.4.12.zip`。源码仓库中的 `extension` 目录也可直接加载。
 2. 在地址栏输入 `chrome://extensions`。Edge 用户输入 `edge://extensions`。
 3. 打开「开发者模式」，选择「加载已解压的扩展程序」，选中包含 `manifest.json` 的目录。
-4. 打开或刷新 FilterBlade PoE1 页面。
+4. 打开 FilterBlade PoE1。已经打开的页面会自动开始翻译。
 
-更新已加载的版本时，把新版 ZIP 中的文件覆盖到先前加载的目录，在扩展管理页点击「重新加载」，然后刷新 FilterBlade。
+更新已加载的版本时，把新版 ZIP 中的文件覆盖到先前加载的目录，在扩展管理页点击「重新加载」。扩展会在已打开的 FilterBlade 页面中恢复翻译，保留当前编辑状态。从 v1.4.2 或更早版本升级时，已经被旧版改写的文字可能需要在保存编辑后刷新一次，才能随语言切换还原。
 
 如果已在 PoE2「说」中文里启用实验性的 FilterBlade 汉化，先关闭那一项再刷新本站，以免两个扩展同时改写页面文字。
 

@@ -94,11 +94,43 @@ async function auditEnglish(page, name, selector = "body") {
 }
 
 try {
+  const alreadyOpen = await createPage();
+  const existingUrl = "https://filterblade.xyz/?game=Poe1";
+  const existingMarkup = '<!doctype html><meta charset="utf-8"><h1>Customize</h1>';
+  alreadyOpen.on("Fetch.requestPaused", ({ requestId }) => {
+    void alreadyOpen.send("Fetch.fulfillRequest", {
+      requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "text/html" }],
+      body: Buffer.from(existingMarkup).toString("base64"),
+    });
+  });
+  await alreadyOpen.send("Fetch.enable", { patterns: [{ urlPattern: existingUrl, resourceType: "Document" }] });
+  await alreadyOpen.send("Page.navigate", { url: existingUrl });
+  await until(alreadyOpen, "document.querySelector('h1')?.textContent === 'Customize'");
+  await alreadyOpen.evaluate("window.openBeforeExtension = true");
   const { id } = await call("Extensions.loadUnpacked", { path: extension });
-  const popup = await createPage(`chrome-extension://${id}/popup.html`);
+  await until(alreadyOpen, "document.querySelector('h1')?.textContent === '自定义'");
+  assert.equal(await alreadyOpen.evaluate("window.openBeforeExtension"), true);
+  let popup = await createPage(`chrome-extension://${id}/popup.html`);
   await until(popup, "document.querySelector('#language')?.value === 'zh-CN' && !document.querySelector('#language').disabled");
   assert.equal(await popup.evaluate("document.querySelector('#font').value"), "system");
   assert.equal(await popup.evaluate("document.querySelector('.author-watermark')?.textContent"), "MY木弈");
+  assert.equal(await popup.evaluate("document.querySelector('h1').textContent"), "FilterBlade");
+  const gameLinks = "[...document.querySelectorAll('.game-links a')]";
+  const footerLinks = "[...document.querySelectorAll('.footer-links a')]";
+  assert.deepEqual(await popup.evaluate(`${gameLinks}.map(link => [link.textContent, link.href])`), [
+    ["打开 PoE1", "https://www.filterblade.xyz/?game=Poe1"],
+    ["打开 PoE2", "https://www.filterblade.xyz/?game=Poe2"],
+  ]);
+  assert.deepEqual(await popup.evaluate(`${footerLinks}.map(link => [link.textContent, link.href])`), [
+    ["github", "https://github.com/Pcodcsja/FilterbladeMYZh"],
+    ["MY木弈", "https://space.bilibili.com/321224048"],
+  ]);
+  const [firstGame, secondGame, firstFooter, secondFooter] = await popup.evaluate(
+    `[...${gameLinks}, ...${footerLinks}].map(link => link.getBoundingClientRect().toJSON())`,
+  );
+  assert.equal(firstGame.top, secondGame.top);
+  assert.ok(firstGame.right < secondGame.left && firstFooter.right < secondFooter.left);
+  assert.ok(firstFooter.top > firstGame.bottom);
   assert.equal(await popup.evaluate("document.querySelector('#font-credit')"), null);
   assert.equal(await popup.evaluate("FilterBladeZhPreferences.language({filterBladeZhEnabled: false})"), "en");
   async function setLanguage(language) {
@@ -118,6 +150,24 @@ try {
     await until(popup, `document.querySelector('#font').value === ${JSON.stringify(font)} && !document.querySelector('#font').disabled`);
   }
   const setEnabled = enabled => setLanguage(enabled ? "zh-CN" : "en");
+
+  await setLanguage("zh-TW");
+  assert.deepEqual(await popup.evaluate(`${gameLinks}.map(link => link.textContent)`), ["開啟 PoE1", "開啟 PoE2"]);
+  await until(alreadyOpen, "document.querySelector('h1')?.textContent === '自訂'");
+  // Chrome's CDP-loaded extension is temporary. Remove and load it again to
+  // exercise reinjection into the same document with an invalidated context.
+  await call("Extensions.uninstall", { id });
+  await until(alreadyOpen, "document.querySelector('h1')?.textContent === 'Customize'");
+  assert.equal((await call("Extensions.loadUnpacked", { path: extension })).id, id);
+  popup = await createPage(`chrome-extension://${id}/popup.html`);
+  await until(popup, "document.querySelector('#language')?.value === 'zh-CN' && !document.querySelector('#language').disabled");
+  await until(alreadyOpen, "document.querySelector('h1')?.textContent === '自定义'");
+  await setLanguage("en");
+  await until(alreadyOpen, "document.querySelector('h1')?.textContent === 'Customize'");
+  assert.equal(await alreadyOpen.evaluate("window.openBeforeExtension"), true);
+  await setLanguage("zh-CN");
+  await until(alreadyOpen, "document.querySelector('h1')?.textContent === '自定义'");
+  console.log("Verified translation of the same document after install, removal and reinstallation");
 
   const page = await createPage();
   page.on("Log.entryAdded", ({ entry }) => {
@@ -152,10 +202,36 @@ try {
       <label id="emptyRuleTest" class="VisualUtilityItemLabel">Rule empty</label>
       <input type="text" value="Normal" placeholder="Search">
       <select><option>Normal</option><option value="strict">Strict</option></select>
+      <div id="LS_ItemConfig_SidePanel">
+        <select id="LootSim_ItemPreviewer_DropDowncategory"><option disabled value="null">&lt;select category&gt;</option><option value="One Hand Melee Weapons">One Hand Melee Weapons</option></select>
+        <select id="LootSim_ItemPreviewer_DropDownClass"><option value="Claws">Claws</option></select>
+        <select id="LootSim_ItemPreviewer_DropDownBaseType"><option value="Gemini Claw">Gemini Claw</option></select>
+        <label>MemStrands</label><input placeholder="Mods" value="None">
+      </div>
+      <label id="LS_QuickEditor_CurrentInfoLabel">Exotic Bases Rank B</label>
+      <select id="VisualEditor_MapIconColorDropDownTest"><option value="Orange">Color: Orange</option></select>
+      <button class="sp-choose">choose</button>
+      <textarea id="popUpSaveStateInput_descriptionTest" placeholder="Description (optional)">Download</textarea>
+      <select id="dlScreen_SelectSyncTarget"><option value="new">&lt;Create new Sync-Target&gt;</option><option value="42">Download</option></select>
+      <div id="custSearchResContTest">
+        <label class="VisualUtilityItemLabel">Divine Orb · Stacked Divination Cards</label>
+        <label class="VisualUtilityItemLabel">Divine Orb · Divination Cards New</label>
+        <label class="VisualUtilityItemLabel">Divine Orb · Untiered Divination Cards</label>
+        <label class="VisualUtilityItemLabel">Divine Orb · +1 Skill Gem Recipe (Physical)</label>
+        <label class="VisualUtilityItemLabel">Divine Orb · +1 Skill Gem Recipe (Fire)</label>
+        <label class="VisualUtilityItemLabel">Divine Orb · 85 normal crafting bases T1</label>
+        <label class="VisualUtilityItemLabel">Divine Orb · Tier 1 rares</label>
+        <label class="VisualUtilityItemLabel">Divine Orb · Fated Rank A Gear</label>
+      </div>
       <div contenteditable>Hide</div><pre>Show\n  BaseType == "Divine Orb"</pre>
       <label id="profileSaveStateDateTest" title="Last modified">230 days ago</label>
       <label id="profileSaveStateNameTest">230 days ago</label>
       <div id="hoverBox">Base Filter: NeverSink SC Uber Strict Normal<br><br>Created 256 days ago<br><br>Created 12 days ago</div>
+      <div id="MultiTierThresholdEditorTableContainerMultiTierThresholdEditorStackedCurrency_test">
+        <div><span>Tier</span><span>StackSize</span></div><span class="TTTrigger">Currency God Tier 1</span>
+      </div>
+      <div id="MultiTierThresholdEditorVeContainer"><span>Use the 'General Currency' section to change which item is in which tier.<br>Click any item above to edit its appearance:</span><h2>Currency High Tier 2</h2></div>
+      <table><thead><tr><th class="BTM_TableHeader">Boots</th><th class="BTM_TableHeader">Gloves</th><th class="BTM_TableHeader">Helmets</th></tr></thead></table>
       <div id="foundCookieDivOuter"><label id="unstableChangesFound_Info">3 changes, 15 minutes ago</label><button id="extensionSaveDecline">No, thanks (4)</button></div>
       <div class="VisualControlSortableList">
         <div data-sortlistelevalue="Map (Tier 14)"><div><label>Map (Tier 14)</label></div></div>
@@ -180,6 +256,21 @@ try {
   assert.equal(await page.evaluate(`${fixture("select")}.value`), "Normal");
   assert.equal(await page.evaluate(`${fixture("option[value]")}.value`), "strict");
   assert.equal(await page.evaluate(`${fixture("option[value]")}.textContent`), "严格");
+  const simOptions = `[...${fixture("#LS_ItemConfig_SidePanel")}.querySelectorAll('option')].map(option => [option.value, option.label])`;
+  assert.deepEqual(await page.evaluate(simOptions), [["null", "请选择类别"], ["One Hand Melee Weapons", "单手近战武器"], ["Claws", "爪"], ["Gemini Claw", "双子战爪"]]);
+  assert.equal(await page.evaluate(`${fixture("#LootSim_ItemPreviewer_DropDownBaseType")}.selectedOptions[0].textContent`), "Gemini Claw");
+  const simEditorLabels = `[${fixture("#LS_ItemConfig_SidePanel label")}.textContent, ${fixture("#LS_ItemConfig_SidePanel input")}.placeholder,
+    ${fixture("#LS_QuickEditor_CurrentInfoLabel")}.textContent, ${fixture("#VisualEditor_MapIconColorDropDownTest")}.selectedOptions[0].label]`;
+  assert.deepEqual(await page.evaluate(simEditorLabels), ["记忆丝缕", "词缀", "B 级特殊基底", "颜色：橙色"]);
+  assert.equal(await page.evaluate(`${fixture("#LS_ItemConfig_SidePanel input")}.value`), "None");
+  assert.equal(await page.evaluate(`${fixture(".sp-choose")}.textContent`), "确定");
+  const exportDescription = fixture("#popUpSaveStateInput_descriptionTest");
+  const syncTargets = `[...${fixture("#dlScreen_SelectSyncTarget")}.options].map(option => [option.value, option.label])`;
+  const searchCaptions = `[...${fixture("#custSearchResContTest")}.querySelectorAll('label')].map(label => label.textContent.split(' · ')[1])`;
+  assert.equal(await page.evaluate(`${exportDescription}.placeholder`), "说明（选填）");
+  assert.deepEqual(await page.evaluate(syncTargets), [["new", "〈创建新的同步目标〉"], ["42", "Download"]]);
+  assert.deepEqual(await page.evaluate(searchCaptions), ["堆叠命运卡", "新增命运卡", "未分档命运卡", "+1 技能宝石配方（物理）",
+    "+1 技能宝石配方（火焰）", "85 物等普通制作基底第 1 档", "第 1 档稀有装备", "A 档命运强化装备"]);
   assert.equal(await page.evaluate(`${fixture("[contenteditable]")}.textContent`), "Hide");
   assert.equal(await page.evaluate(`${fixture(".VisualUtilityItemHoverFilterEntryDiv")}.textContent`), "Hide");
   assert.equal(await page.evaluate(`${fixture("pre")}.textContent`), 'Show\n  BaseType == "Divine Orb"');
@@ -187,7 +278,19 @@ try {
   assert.equal(await page.evaluate(`${fixture("#profileSaveStateDateTest")}.title`), "上次修改");
   assert.equal(await page.evaluate(`${fixture("#profileSaveStateNameTest")}.textContent`), "230 days ago");
   const tooltipLines = `[...${fixture("#hoverBox")}.childNodes].filter(node => node.nodeType === 3).map(node => node.data)`;
+  const stackTableLabels = `[...${fixture("[id^=MultiTierThresholdEditorTableContainer]")}.querySelectorAll('span')].map(label => label.textContent)`;
+  const stackEditor = fixture("#MultiTierThresholdEditorVeContainer");
+  assert.deepEqual(await page.evaluate(stackTableLabels), ["分档", "堆叠数量", "顶级通货第 1 档"]);
+  assert.equal(await page.evaluate(`${stackEditor}.querySelector('h2').textContent`), "高级通货第 2 档");
+  assert.equal(await page.evaluate(`${stackEditor}.querySelector('span').innerText`), "可在「常见通货」中调整各物品所属的分档。\n点击上方任一物品可编辑其外观。");
   assert.deepEqual(await page.evaluate(tooltipLines), ["基础过滤器：NeverSink · 普通模式 · 极度严格 · 普通", "256 天前创建", "Created 12 days ago"]);
+  const matrixHeaders = "[...document.querySelectorAll('#extension-test .BTM_TableHeader')].map(header => header.textContent)";
+  assert.deepEqual(await page.evaluate(matrixHeaders), ["靴子", "手套", "头盔"]);
+  await page.evaluate(`${fixture("#hoverBox")}.innerHTML = 'Base Filter: Solo Self-Found Soft Velvet<br><br>Created 108 days ago'`);
+  await until(page, `${tooltipLines}[0] === '基础过滤器：独狼模式 · 宽松 · 丝绒'`);
+  assert.deepEqual(await page.evaluate(tooltipLines), ["基础过滤器：独狼模式 · 宽松 · 丝绒", "108 天前创建"]);
+  await page.evaluate(`${fixture("#hoverBox")}.firstChild.data = 'Base Filter: Solo Self-Found Custom Velvet'`);
+  await until(page, `${tooltipLines}[0] === '基础过滤器：独狼模式 · 自定义 · 丝绒'`);
   assert.equal(await page.evaluate(`${fixture("#unstableChangesFound_Info")}.textContent`), "3 项更改，15 分钟前");
   assert.equal(await page.evaluate(`${fixture("#extensionSaveDecline")}.textContent`), "不用了（4）");
   await page.evaluate(`${fixture("#extensionSaveDecline")}.innerText = 'No, thanks (3)'`);
@@ -213,8 +316,25 @@ try {
   await verifyFont("FilterBlade MiSans SC", "深渊丝线");
   await setLanguage("zh-TW");
   await until(page, `${fixture("#threadTest")}.textContent === '深淵綢帶'`);
+  assert.deepEqual(await page.evaluate(simOptions), [["null", "請選擇類別"], ["One Hand Melee Weapons", "單手近戰武器"], ["Claws", "爪"], ["Gemini Claw", "雙子戰爪"]]);
+  assert.deepEqual(await page.evaluate(simEditorLabels), ["記憶絲縷", "詞綴", "B 級特殊基底", "顏色：橙色"]);
+  assert.equal(await page.evaluate(`${exportDescription}.placeholder`), "說明（選填）");
+  assert.equal(await page.evaluate(`${exportDescription}.value`), "Download");
+  assert.deepEqual(await page.evaluate(syncTargets), [["new", "〈建立新的同步目標〉"], ["42", "Download"]]);
+  const traditionalSearchCaptions = await page.evaluate(searchCaptions);
+  assert.ok(traditionalSearchCaptions.every(caption => /\p{Script=Han}/u.test(caption)));
+  assert.deepEqual(traditionalSearchCaptions.slice(0, 3), ["堆疊命運卡", "新增命運卡", "未分檔命運卡"]);
+  assert.deepEqual(await page.evaluate(stackTableLabels), ["分檔", "堆疊數量", "頂級通貨第 1 檔"]);
+  assert.equal(await page.evaluate(`${stackEditor}.querySelector('h2').textContent`), "高級通貨第 2 檔");
+  assert.equal(await page.evaluate(`${stackEditor}.querySelector('span').innerText`), "可在「常見通貨」中調整各物品所屬的分檔。\n點擊上方任一物品可編輯其外觀。");
   assert.equal(await page.evaluate(`${fixture("#sacredTest")}.textContent`), "聖玉");
   assert.equal(await page.evaluate(`${fixture("#ancientTest")}.textContent`), "古變石");
+  assert.deepEqual(await page.evaluate(tooltipLines), ["基礎過濾器：獨狼模式 · 自訂 · 絲絨", "108 天前建立"]);
+  assert.deepEqual(await page.evaluate(matrixHeaders), ["鞋子", "手套", "頭部"]);
+  await page.evaluate(`${fixture("#hoverBox")}.firstChild.data = 'Base Filter: Solo Self-Found Soft Velvet'`);
+  await until(page, `${tooltipLines}[0] === '基礎過濾器：獨狼模式 · 寬鬆 · 絲絨'`);
+  await page.evaluate(`${fixture("#hoverBox")}.innerHTML = 'Base Filter: NeverSink SC Uber Strict Normal<br><br>Created 256 days ago<br><br>Created 12 days ago'`);
+  await until(page, `${tooltipLines}[0] === '基礎過濾器：NeverSink · 普通模式 · 極度嚴格 · 普通'`);
   assert.deepEqual(await page.evaluate(tooltipLines), ["基礎過濾器：NeverSink · 普通模式 · 極度嚴格 · 普通", "256 天前建立", "Created 12 days ago"]);
   assert.deepEqual(await page.evaluate(tierChips), ["地圖（14 階）", "雷鳴湍流輔助", "共融輔助", "晶墜輔助", "物品數量增幅輔助", "貝達特誓約", "戈沃誓約", "克塔什誓約", "利希亞誓約"]);
   assert.equal(await page.evaluate(`${fixture("#baseTest")}.textContent`), "暗殺者護手");
@@ -312,7 +432,7 @@ try {
         await page.evaluate("hideModalBox_Force(); document.getElementById('startBigBtn_Strictness').click()");
         await translated(modal, ["高级模式"]);
         await page.evaluate("[...document.querySelectorAll('.ModalBox_Content button')].find(button => button.textContent === '高级模式').click()");
-        await translated(modal, ["超级严格", "终极严格", "巅峰严格", "分类严格度覆盖", "商店配方与连孔装备", "常规稀有装备", "隐匿稀有装备", "制作基底", "带回忆束丝的装备", "破裂与追忆装备", "特殊装备", "练级掉落", "圣甲虫与碎片"]);
+        await translated(modal, ["超级严格", "终极严格", "巅峰严格", "分类严格度覆盖", "商店配方与连孔装备", "常规稀有装备", "隐匿稀有装备", "制作基底", "带记忆丝缕的装备", "破裂与追忆装备", "特殊装备", "练级掉落", "圣甲虫与碎片"]);
       }
       await page.evaluate("hideModalBox_Force()");
     }
@@ -765,6 +885,51 @@ try {
     await page.evaluate("document.getElementById('customizer-text-audit').remove()");
     await setLanguage("zh-CN");
     console.log("Verified optional modules, idol tiers and identified mod rules in both locales");
+    await openSection("终局：特殊基底与制作");
+    await openSection("特殊基底");
+    const matrix = "table[id^=BTM_itemTable_]";
+    const matrixSelect = ".ItemProgression_DropDownContainer select[id^=controlDropdown]";
+    const matrixOptionValues = `[...document.querySelector(${JSON.stringify(matrixSelect)}).options].map(option => option.value)`;
+    const matrixNames = `[...document.querySelectorAll("${matrix} .ItemProgression_ItemLabel")].map(label => label.textContent)`;
+    await translated(`${matrix} .ItemProgression_ItemLabel`, ["聚焦项链", "扼杀链甲", "菌丝核心"]);
+    const simplifiedNames = await page.evaluate(matrixNames);
+    assert.ok(simplifiedNames.length >= 140 && simplifiedNames.every(name => /\p{Script=Han}/u.test(name)));
+    const matrixValues = await page.evaluate(matrixOptionValues);
+    await translated(`${matrix} th`, ["D 档", "E 档"]);
+    await until(page, `[...document.querySelector(${JSON.stringify(matrixSelect)}).options]
+      .some(option => option.value === "Defence Types" && option.label === "防御类型")`);
+    await translated(matrixSelect, ["按分档显示全部"]);
+    await setLanguage("zh-TW");
+    await translated(`${matrix} .ItemProgression_ItemLabel`, ["專注護身符", "貪婪鎧甲", "菌潮核心"]);
+    const traditionalNames = await page.evaluate(matrixNames);
+    assert.equal(traditionalNames.length, simplifiedNames.length);
+    assert.ok(traditionalNames.every(name => /\p{Script=Han}/u.test(name)));
+    assert.deepEqual(await page.evaluate(matrixOptionValues), matrixValues);
+    await setLanguage("zh-CN");
+    await openSection("带记忆丝缕的物品");
+    await openRule("A 档：记忆丝缕数量较多");
+    await translated(".operatorSliderTitle", ["记忆丝缕："]);
+    await setLanguage("zh-TW");
+    await translated(".operatorSliderTitle", ["記憶絲縷："]);
+    await translated(ruleTitles, ["A 檔：記憶絲縷數量較多"]);
+    await setLanguage("zh-CN");
+    const mercenaries = `[...document.querySelectorAll(".AccordionLabel")]
+      .find(el => el.getClientRects().length && el.textContent === "已鉴定词缀：佣兵")`;
+    if (!await page.evaluate(`Boolean(${mercenaries})`)) await openSection("联盟专属物品与词缀");
+    await page.evaluate(`(() => {
+      const title = [...document.querySelectorAll(".AccordionLabel")].find(el => el.textContent === "已鉴定词缀：佣兵");
+      const {x, y} = title.getBoundingClientRect();
+      title.parentElement.dispatchEvent(new MouseEvent("contextmenu", {button:2,clientX:x,clientY:y,bubbles:true,cancelable:true}));
+    })()`);
+    await translated("#RC_EnableAll", ["启用", "「已鉴定词缀：佣兵」的所有规则"]);
+    await translated("#RC_DisableAll", ["停用", "「已鉴定词缀：佣兵」的所有规则"]);
+    await setLanguage("zh-TW");
+    await translated("#RC_EnableAll", ["啟用", "的所有規則"]);
+    await setLanguage("en");
+    await translated("#RC_EnableAll", ["Turn ON all 'Identified Mods: Mercenaries' rules"]);
+    await setLanguage("zh-CN");
+    assert.equal(await page.evaluate(compile), english, "Localized basetype matrix, memory conditions and rule menu changed filter output");
+    console.log("Verified bilingual basetype matrix, stable option values, memory strand rule and section menu");
     await auditEnglish(page, "campaign currency", "#visualOuterDiv");
     if (process.argv.includes("--inspect")) console.log("CUSTOMIZE\n" + (await page.evaluate("document.body.innerText.slice(0, 4400)")));
     if (process.argv.includes("--inspect")) {

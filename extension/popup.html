@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FilterBlade PoE1 中文</title>
+<title>FilterBlade 中文</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="popup.css">
 <main>
-  <h1>FilterBlade <span>PoE1</span></h1>
+  <h1>FilterBlade</h1>
   <label for="language" id="language-label">显示语言</label>
   <select id="language" disabled>
     <option value="zh-CN" lang="zh-CN">简体中文（国服）</option>
@@ -19,9 +19,15 @@
     <option value="pico">Pico</option>
     <option value="misans">MiSans</option>
   </select>
-  <a id="open-site" href="https://www.filterblade.xyz/?game=Poe1" target="_blank" rel="noopener noreferrer">打开 FilterBlade PoE1 ↗</a>
+  <div class="game-links">
+    <a href="https://www.filterblade.xyz/?game=Poe1" target="_blank" rel="noopener noreferrer" data-game="PoE1">打开 PoE1</a>
+    <a href="https://www.filterblade.xyz/?game=Poe2" target="_blank" rel="noopener noreferrer" data-game="PoE2">打开 PoE2</a>
+  </div>
   <p id="status" role="status" hidden></p>
-  <footer class="author-watermark">MY木弈</footer>
+  <footer class="footer-links">
+    <a href="https://github.com/Pcodcsja/FilterbladeMYZh" target="_blank" rel="noopener noreferrer">github</a>
+    <a class="author-watermark" href="https://space.bilibili.com/321224048" target="_blank" rel="noopener noreferrer">MY木弈</a>
+  </footer>
 </main>
 <script src="preferences.js"></script>
 <script src="popup.js"></script>

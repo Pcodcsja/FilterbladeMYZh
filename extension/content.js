@@ -17,20 +17,25 @@
     "用于": "用於", "示例": "範例", "雷霆圣杖": "雷霆聖杖", "巅峰": "巔峰",
     "雾隐物品": "壟罩物品", "达克特": "杜卡特",
     "费西亚的遗产": "費西亞的遺產", "雕像": "魔偶", "奇术之尘": "奇術魔塵",
-    "贤主之邀": "釋界之邀", "异界图鉴虚空石": "輿圖虛空石", "赏金目标": "劫盜目標",
+    "贤主之邀": "釋界之邀", "贤主": "釋界", "异界图鉴虚空石": "輿圖虛空石", "赏金目标": "劫盜目標",
     "改造技能宝石": "變異技能寶石", "试炼": "試煉",
     "魔物园": "獸園", "蓝晶矿坑": "碧藍礦坑", "制作区域": "製作區域", "已鉴定": "已鑑定", "防御": "防禦",
     "酊剂": "萃取物", "召唤生物": "召喚物", "法术伤害压制": "法術壓抑", "项链": "項鍊",
     "腐化固定词缀": "汙染固定詞綴", "腐化箭袋": "汙染箭袋", "腐化手套": "汙染手套",
     "庄园命能": "豐收生靈之力", "命能": "生靈之力",
     "菌潮肆虐地图": "凋落蔓延地圖", "菌潮地图": "凋落的地圖", "腐化词缀": "汙染詞綴", "已腐化": "已汙染",
-    "回忆束丝": "記憶絲縷", "圣战者": "聖戰士", "裂界者": "異界尊師", "督军势力": "總督軍勢力", "猎人势力": "狩獵者勢力",
+    "记忆丝缕": "記憶絲縷", "圣战者": "聖戰士", "裂界者": "異界尊師", "督军势力": "總督軍勢力", "猎人势力": "狩獵者勢力",
     "夺宝奇兵": "劫盜", "夺宝": "劫盜", "猎魔": "獸獵", "幻境": "蜃景", "古藏密钥": "遺鑰",
     "焚界者": "灼烙總督", "灭界者": "吞噬天地", "背叛隐匿词缀": "反叛隱匿詞綴",
     "杜卡特金币": "達克特", "雾隐": "壟罩", "永恒迷宫": "永恆迷宮",
     "孕育赠礼": "胎贈", "改造宝石": "變異寶石", "未腐化": "未汙染", "其余": "其餘",
-    "设置": "設定", "自定义": "自訂", "网络": "網路",
-    "链接": "連結", "账号": "帳號", "保存": "儲存", "加载": "載入",
+    "设置": "設定", "自定义": "自訂", "网络": "網路", "宽松": "寬鬆",
+    "固定词缀": "固定詞綴", "已受灾魇改造": "已受災魘改造",
+    "游戏和社区音效": "遊戲與社群音效", "社区与主播": "社群與實況主",
+    "默认掉落音效": "預設掉落音效", "文件": "檔案", "服务器": "伺服器",
+    "客户端": "用戶端",
+    "链接": "連結", "账号": "帳號", "保存并": "儲存並", "保存": "儲存", "加载": "載入",
+    "并确认": "並確認",
     "导入": "匯入", "导出": "匯出", "查看": "檢視", "视频": "影片",
   };
   const taiwanPattern = new RegExp(`${Object.keys(taiwanPhrases).join("|")}|[\\u3400-\\u9fff]`, "g");
@@ -39,17 +44,77 @@
   const attributes = ["title", "aria-label", "placeholder"];
   const baseInput = ".VC_SortableListTextInput";
   const baseSuggestion = ".SortableList_SuggestionContainer > datalist > option";
+  const matrixOption = ".ItemProgression_DropDownContainer select[id^=controlDropdown] option";
+  const matrixHeading = `${matrixOption}[disabled]:not([value])`;
+  const simulatorOption = "#LS_ItemConfig_SidePanel select[id^=LootSim_ItemPreviewer_DropDown] option";
+  const simulatorCategories = {
+    "Coverns of Umbra": ["黑影巫会", "巫影密會"],
+    Delirium: ["惊悸迷雾", "譫妄"],
+    Delve: ["掘狱", "掘獄"],
+    Essence: ["精华", "精髓"],
+    Blight: ["菌潮", "凋落"],
+    Legion: ["军团", "戰亂"],
+    "Quest Items": ["任务物品", "任務物品"],
+  };
+  const simulatorLabels = {
+    "<select category>": "请选择类别",
+    "<select Class>": "请选择物品类别",
+    "<select BaseType>": "请选择基底",
+    "<select Rarity>": "请选择稀有度",
+    "One Hand Melee Weapons": "单手近战武器",
+    "Two Hand Melee Weapons": "双手近战武器",
+    "Caster & Ranged Weapons": "施法与远程武器",
+    "Misc. Gear": "其他装备",
+    Mods: "词缀",
+    StackSize: "堆叠数量",
+    MapTier: "地图阶级",
+    "Socket-Grp": "插槽组",
+    HasImplicitMod: "有固定词缀",
+    HasCruciblePassiveTree: "有熔炉天赋树",
+    ElderItem: "裂界者物品",
+    ShaperItem: "塑界者物品",
+    FracturedItem: "已破裂",
+    SynthesisedItem: "追忆物品",
+    AnyEnchantment: "有附魔",
+    "<select HasInfluence>": "请选择势力",
+    HasInfluence: "势力",
+    None: "无",
+    Shaper: "塑界者势力",
+    Elder: "裂界者势力",
+    Hunter: "猎人势力",
+    Crusader: "圣战者势力",
+    Redeemer: "救赎者势力",
+    Warlord: "督军势力",
+    CorruptedMods: "腐化词缀数量",
+    "Exarch-Tier": "焚界者固定词缀阶级",
+    HasSearingExarchImplicit: "焚界者固定词缀阶级",
+    "Eater-Tier": "灭界者固定词缀阶级",
+    HasEaterOfWorldsImplicit: "灭界者固定词缀阶级",
+    "Unid.Tier": "未鉴定档位",
+    UnidentifiedItemTier: "未鉴定档位",
+    MemStrands: "记忆丝缕",
+    MemoryStrands: "记忆丝缕",
+    Replica: "赝品",
+    Vestigial: "残痕",
+    Scourged: "已受灾魇改造",
+    Foulborn: "秽生",
+    Perfection: "基础防御百分位",
+    BaseDefencePercentile: "基础防御百分位",
+    "Cluster Enchant": "星团珠宝附魔",
+  };
   const attributeSelector = attributes.map(name => `[${name}]`).join(",");
   const blocked = [
-    "script", "style", "template", "noscript", "svg", "canvas", "textarea", "pre", "code",
+    "script", "style", "template", "noscript", "svg", "canvas", "textarea:not([id^=popUpSaveStateInput_description])", "pre", "code",
     "[contenteditable]", "[role=textbox]", ".CodeMirror", ".monaco-editor", ".ace_editor",
     ".VisualUtilityItemHoverFilterEntryDiv", "#ScreenTitle_GlobalCurrentFilterName",
     "[id^=profileSaveStateName]", "[data-presetid] > label:nth-of-type(-n+2)",
+    "#dlScreen_SelectSyncTarget option:not([value=new], [value=null])",
   ].join(",");
   const itemContext = [
     ".VisualUtilityItemLabel", ".VisualUtilityItemHoverBoxStatValueLabel", ".TierListContainer",
     ".VisualUtilityItemHoverDiv > div:first-child > .VisualUtilityItemHoverBoxLabel",
     ".VisualControlSortableList [data-sortlistelevalue] > div > label",
+    ".BTM_TableCell .ItemProgression_ItemLabel",
   ].join(",");
   const appearanceWords = {
     Large: "大型", Medium: "中型", Small: "小型", Red: "红色", Green: "绿色", Blue: "蓝色",
@@ -58,7 +123,29 @@
     Square: "方形", Star: "星形", Triangle: "三角形", Cross: "十字", Moon: "月牙",
     Raindrop: "水滴", Kite: "风筝形", Pentagon: "五边形", UpsideDownHouse: "倒置房屋", Temp: "短暂",
   };
+  const visualAppearanceLabels = { Size: "大小", Color: "颜色", Shape: "形状" };
+  const soundChoiceLabels = {
+    "Game & NPCs": "游戏与 NPC",
+    Maven: "贤主",
+    "Community & Streamers": "社区与主播",
+    "May be valuable": "可能有价值",
+    Currency: "通货",
+    Uniques: "传奇物品",
+    Maps: "地图",
+    "High maps": "高阶地图",
+    "Very valuable": "高价值",
+    Chancing: "可用机会石",
+    Leveling: "练级",
+    Placeholder: "占位音效",
+    "Orb of immense power": "强力通货",
+  };
   const currencyTiers = { God: "顶级", High: "高级", Mid: "中级", Basic: "基础" };
+  const stackedCurrencyLabels = {
+    Tier: "分档",
+    StackSize: "堆叠数量",
+    "Use the 'General Currency' section to change which item is in which tier.": "可在「常见通货」中调整各物品所属的分档。",
+    "Click any item above to edit its appearance:": "点击上方任一物品可编辑其外观。",
+  };
   const stackGroups = {
     "higher supplies": "较高优先级补给",
     "lower supplies": "较低优先级补给",
@@ -99,7 +186,7 @@
     ES: "能量护盾", Evasion: "闪避",
   };
   const savedModes = { SC: "Softcore", HC: "Hardcore", SSF: "Solo Self-Found", Ruthless: "Ruthless" };
-  const savedStrictness = /^(Uber Plus Strict|Uber\+1 Strict|Very Strict|Uber Strict|Mega Strict|Giga Strict|Apex Strict|Semi-Strict|Semi Strict|Regular|Strict|Soft)(?: (.+))?$/;
+  const savedStrictness = /^(Uber Plus Strict|Uber\+1 Strict|Very Strict|Uber Strict|Mega Strict|Giga Strict|Apex Strict|Semi-Strict|Semi Strict|Regular|Strict|Soft|Custom)(?: (.+))?$/;
   const months = "January February March April May June July August September October November December".split(" ");
   const originals = new Map();
   const composingBaseKeys = new WeakSet();
@@ -195,6 +282,14 @@
   function classLabel(key) {
     if (key === "Misc Map Items") return localize(classLabels[key]);
     return itemTerm(key) ?? (Object.hasOwn(classLabels, key) ? localize(classLabels[key]) : undefined);
+  }
+
+  function optionLabel(option) {
+    if (option.matches(matrixHeading)) return getTranslation(option.textContent, option, true);
+    if (!option.matches(simulatorOption)) return itemTerm(option.value);
+    const key = option.textContent.trim();
+    if (Object.hasOwn(simulatorLabels, key)) return localize(simulatorLabels[key]);
+    return classLabel(key) ?? (Object.hasOwn(ui, key) ? localize(ui[key]) : undefined);
   }
 
   function translateClassControl(key, scope) {
@@ -330,17 +425,40 @@
     const prefix = "Base Filter: ";
     if (lines[0] !== node || !key.startsWith(prefix)) return;
     const name = node.data.trim().slice(prefix.length);
-    const preset = /^(NeverSink) (SC|HC|SSF|Ruthless) (.+)$/.exec(name);
-    const level = preset && savedStrictness.exec(preset[3]);
+    const preset = /^(?:(NeverSink) (SC|HC|SSF|Ruthless)|(Solo Self-Found)) (.+)$/.exec(name);
+    const level = preset && savedStrictness.exec(preset[4]);
     const heading = localize("基础过滤器：");
     if (!level) return heading + name;
     const [, strictness, style] = level;
     const translatedStyle = style && (style === "Elder" ? "裂界者" : Object.hasOwn(ui, style) ? ui[style] : style);
-    const labels = [ui[savedModes[preset[2]]] ?? preset[2], ui[strictness], translatedStyle].filter(Boolean);
-    return heading + preset[1] + " · " + labels.map(label => localize(label)).join(" · ");
+    const mode = preset[3] ?? savedModes[preset[2]];
+    const labels = [preset[1], ui[mode], ui[strictness], translatedStyle];
+    return heading + labels.filter(Boolean).map(label => localize(label)).join(" · ");
   }
 
   function filterRuleCaption(key) {
+    const craftingBases = /^(\d+) normal crafting bases T(\d+)$/i.exec(key);
+    if (craftingBases) return `${craftingBases[1]} 物等普通制作基底第 ${craftingBases[2]} 档`;
+    const rareTier = /^Tier (\d+) rares$/i.exec(key);
+    if (rareTier) return `第 ${rareTier[1]} 档稀有装备`;
+    const fatedRank = /^Fated Rank ([A-E]) Gear$/i.exec(key);
+    if (fatedRank) return `${fatedRank[1].toUpperCase()} 档命运强化装备`;
+    const skillGemRecipe = /^\+1 Skill Gem Recipe \((Physical|Fire|Cold|Lightning|Chaos)\)$/i.exec(key);
+    if (skillGemRecipe) {
+      const elements = { physical: "物理", fire: "火焰", cold: "冰霜", lightning: "闪电", chaos: "混沌" };
+      return `+1 技能宝石配方（${elements[skillGemRecipe[1].toLowerCase()]}）`;
+    }
+    const mapAppearance = /^Map appearance T(\d+)$/i.exec(key);
+    if (mapAppearance) return `${mapAppearance[1]} 阶地图外观`;
+    const mapDecorator = /^Map decorator (white|yellow|red) tier$/i.exec(key);
+    if (mapDecorator) {
+      const colors = { white: "白", yellow: "黄", red: "红" };
+      return `${colors[mapDecorator[1].toLowerCase()]}图外观修饰规则`;
+    }
+    const endgameRares = /^Endgame Tier (\d+) Rares$/.exec(key);
+    if (endgameRares) return `终局稀有装备第 ${endgameRares[1]} 档`;
+    const lowerRares = /^Hide Lower Rares in High Maps (\d+)$/.exec(key);
+    if (lowerRares) return `高阶地图隐藏第 ${lowerRares[1]} 档低价值稀有装备`;
     const currency = /^Currency (God|High|Mid|Basic) Tier (\d+)( \(\d+\/\d+\))?$/.exec(key);
     if (currency) return `${currencyTiers[currency[1]]}通货第 ${currency[2]} 档${currency[3] ?? ""}`;
     const campaign = /^Currency during leveling (\d+)( early| misc| aug| late)?$/i.exec(key);
@@ -368,6 +486,45 @@
     if (!key) return value;
     let translation;
 
+    if (scope.closest(".LootSimulatorItemTypeButton") && Object.hasOwn(simulatorCategories, key)) {
+      return replaceText(value, simulatorCategories[key][active === "zh-TW" ? 1 : 0]);
+    }
+    if (scope.closest("#LS_ItemConfig_SidePanel, #LS_ItemReCrTooltip") && Object.hasOwn(simulatorLabels, key)) {
+      return replaceText(value, localize(simulatorLabels[key]));
+    }
+    if (scope.closest("[id^=VisualEditor_]")) {
+      const appearance = /^(Size|Color|Shape): (.+)$/.exec(key);
+      if (appearance) {
+        const [, field, original] = appearance;
+        const size = /^(\d+) \((large|medium|small)\)$/.exec(original);
+        const label = size
+          ? `${size[1]}（${appearanceWords[size[2][0].toUpperCase() + size[2].slice(1)]}）`
+          : appearanceWords[original];
+        if (label) return replaceText(value, localize(`${visualAppearanceLabels[field]}：${label}`));
+      }
+      const volume = /^Volume: (\d+)$/.exec(key);
+      if (volume) return replaceText(value, localize(`音量：${volume[1]}`));
+      if (key === "Drop" && scope.closest("[id^=VisualEditor_Sound_DDS_Button]")) {
+        return replaceText(value, localize("默认掉落音效"));
+      }
+      if (scope.matches("select:is([id^=VisualEditor_SoundDropDown], [id^=VisualEditor_CommunitySoundDropDown], [id^=VisualEditor_CommunitySoundIdDropDown]) option")) {
+        const numbered = /^(\d+) - (.+)$/.exec(key);
+        const name = numbered?.[2] ?? key;
+        const label = Object.hasOwn(soundChoiceLabels, name)
+          ? localize(soundChoiceLabels[name]) : itemTerm(name);
+        if (label) return replaceText(value, numbered ? `${numbered[1]} - ${label}` : label);
+        const recent = /^(\d+) \(new\)$/.exec(key);
+        if (recent) return replaceText(value, `${recent[1]}（新增）`);
+      }
+    }
+    if (scope.matches(".sp-cancel") && key === "cancel") return replaceText(value, localize("取消"));
+    if (scope.matches(".sp-choose") && key === "choose") return replaceText(value, localize("确定"));
+
+    if (scope.closest("[id^=MultiTierThresholdEditorTableContainer], #MultiTierThresholdEditorVeContainer")) {
+      const label = Object.hasOwn(stackedCurrencyLabels, key) ? stackedCurrencyLabels[key] : filterRuleCaption(key);
+      if (label) return replaceText(value, localize(label));
+    }
+
     if (scope.closest("#foundCookieDivOuter")) {
       const declined = /^No, thanks \((\d+)\)$/.exec(key);
       if (declined) return replaceText(value, localize(`不用了（${declined[1]}）`));
@@ -382,11 +539,28 @@
     }
     const control = translateClassControl(key, scope);
     if (control) return replaceText(value, control);
+    if (scope.closest(".BTM_TableHeader")) {
+      const category = classLabel(key);
+      if (category) return replaceText(value, category);
+    }
     if (scope.matches("select.OperatorSliderDropDown option[value]") && Object.hasOwn(operatorLabels, key)) {
       return replaceText(value, localize(operatorLabels[key]));
     }
     if (scope.matches(".customizerLeftTitleWidth") && key.startsWith("• ") && Object.hasOwn(ui, key.slice(2))) {
       return replaceText(value, localize(`• ${ui[key.slice(2)]}`));
+    }
+    if (scope.closest("#RC_EnableAll,#RC_DisableAll")) {
+      if (key === "Turn") return "";
+      if (key === "ON" || key === "OFF") return replaceText(value, localize(key === "ON" ? "启用" : "停用"));
+      const category = /^all '(.+)' rules$/.exec(key);
+      if (category) {
+        const name = Object.hasOwn(ui, category[1]) ? ui[category[1]] : category[1];
+        return replaceText(value, localize(`「${name}」的所有规则`));
+      }
+    }
+    if (scope.matches(matrixOption)) {
+      const name = itemTerm(key);
+      if (name) return replaceText(value, name);
     }
     if (allowTerms && scope.closest(itemContext)) {
       if (scope.closest("#visualOuterDiv .VisualUtilityItemLabel")) translation = customizerPreviewName(key);
@@ -394,8 +568,18 @@
       if (!translation) translation = translateItemLabel(key);
       if (translation) return replaceText(value, translation);
     }
+    if (scope.closest("#LS_QuickEditor_CurrentInfoLabel, #LS_QuickEditor_CurrentDecorators")) {
+      translation = translateRuleTitle(key) ?? filterRuleCaption(key);
+    }
     if (scope.matches(".VisualUtilityItemLabel") && scope.closest("[id^=custSearchResCont]")) {
       translation = searchResultCaption(key);
+    }
+    if (scope.matches(".VisualUtilityItemLabel")) {
+      const heading = scope.closest(".ModalBox_Content")?.querySelector("h2")?.firstChild;
+      const source = originals.get(heading)?.get("")?.source ?? heading?.textContent;
+      if (source?.trim() === "No active rule matches this item.") {
+        translation ??= translateRuleTitle(key) ?? filterRuleCaption(key);
+      }
     }
     if (!translation && Object.hasOwn(prose, key) &&
         scope.closest("#homeWelcomeIntroContainer,#CodeDiv h3:has(a[href='/Profile'])")) {
@@ -533,7 +717,7 @@
     const previous = entries?.get(attribute);
     const current = read(node, attribute);
     const unsafe = !scope || scope.closest(blocked) ||
-      (!attribute && scope.closest("option:not([value])"));
+      (!attribute && scope.closest(`textarea, option:not([value]), ${simulatorOption}`));
 
     const suggestion = attribute === "label";
     if (unsafe || (current === null && !suggestion)) {
@@ -545,7 +729,7 @@
     if (previous?.translated === current) return;
     const savedFilter = !attribute && scope.id === "hoverBox" && translateSavedFilterTooltip(node);
     const translated = suggestion
-      ? itemTerm(node.value) || current
+      ? optionLabel(node) ?? current
       : savedFilter ? replaceText(current, savedFilter) : getTranslation(current, scope, attribute !== "placeholder");
     if (translated === current) {
       entries?.delete(attribute);
@@ -584,7 +768,8 @@
       if (node.nodeType === Node.TEXT_NODE) update(node);
       else if (node.matches("#smallMessageBoxContainer .smallMessageBox")) updateToast(node);
       else if (node.matches(effectLabel) && updateEffect(node)) continue;
-      else if (node.matches(baseSuggestion) && isBaseInput(node.parentElement.previousElementSibling)) {
+      else if (node.matches(`${matrixHeading}, ${simulatorOption}`) ||
+        (node.matches(baseSuggestion) && isBaseInput(node.parentElement.previousElementSibling))) {
         update(node, "label");
       }
       else if (node.matches(attributeSelector) || originals.has(node)) {
@@ -602,6 +787,7 @@
 
   function flush() {
     scheduled = false;
+    if (lifetime.signal.aborted) return;
     const root = document.documentElement;
     const poe1 = isPoe1();
     const nextFont = poe1 && font !== "system" ? font : null;
@@ -667,20 +853,47 @@
     if (pending.size || !active || removed) schedule();
   }
 
-  async function start() {
-    const saved = await chrome.storage.local.get(preferences.keys);
+  const lifetime = new AbortController();
+  const retireEvent = "filterblade-zh:retire-translator";
+  const eventOptions = { signal: lifetime.signal };
+  const saved = {};
+  let urlPoll;
+
+  function onPreferencesChanged(changes, area) {
+    if (area !== "local" || !preferences.keys.some(key => Object.hasOwn(changes, key))) return;
+    for (const key of preferences.keys) {
+      if (Object.hasOwn(changes, key)) saved[key] = changes[key].newValue;
+    }
     language = preferences.language(saved);
     font = preferences.font(saved);
-    chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === "local" && preferences.keys.some(key => Object.hasOwn(changes, key))) {
-        for (const key of preferences.keys) {
-          if (Object.hasOwn(changes, key)) saved[key] = changes[key].newValue;
-        }
-        language = preferences.language(saved);
-        font = preferences.font(saved);
-        schedule();
-      }
-    });
+    schedule();
+  }
+
+  function retire() {
+    lifetime.abort();
+    observer.disconnect();
+    clearInterval(urlPoll);
+    if (chrome.runtime?.id) chrome.storage.onChanged.removeListener(onPreferencesChanged);
+    for (const [node, entries] of originals) restore(node, entries);
+    const root = document.documentElement;
+    root.classList.remove("filterblade-zh-active");
+    delete root.dataset.filterbladeZhLanguage;
+    delete root.dataset.filterbladeZhFont;
+    for (const toast of document.querySelectorAll("[data-filterblade-zh-toast]")) {
+      delete toast.dataset.filterbladeZhToast;
+    }
+    pending.clear();
+  }
+
+  async function start() {
+    // Restore the previous generation's source text before translating this document again.
+    document.dispatchEvent(new Event(retireEvent));
+    document.addEventListener(retireEvent, retire, eventOptions);
+    Object.assign(saved, await chrome.storage.local.get(preferences.keys));
+    if (lifetime.signal.aborted) return;
+    language = preferences.language(saved);
+    font = preferences.font(saved);
+    chrome.storage.onChanged.addListener(onPreferencesChanged);
     observer.observe(document.documentElement, {
       subtree: true,
       childList: true,
@@ -688,19 +901,23 @@
       attributes: true,
       attributeFilter: attributes,
     });
-    window.addEventListener("popstate", schedule);
-    window.addEventListener("pageshow", schedule);
+    window.addEventListener("popstate", schedule, eventOptions);
+    window.addEventListener("pageshow", schedule, eventOptions);
     document.addEventListener("keydown", event => {
       if (!active || !(event.target instanceof Element) || !isBaseInput(event.target)) return;
       if (event.isComposing || event.keyCode === 229) composingBaseKeys.add(event.target);
       else composingBaseKeys.delete(event.target);
-    }, true);
-    document.addEventListener("click", onBaseSubmit, true);
-    document.addEventListener("keyup", onBaseSubmit, true);
-    document.addEventListener(searchQueryEvent, onSearchQuery);
+    }, { ...eventOptions, capture: true });
+    document.addEventListener("click", onBaseSubmit, { ...eventOptions, capture: true });
+    document.addEventListener("keyup", onBaseSubmit, { ...eventOptions, capture: true });
+    document.addEventListener(searchQueryEvent, onSearchQuery, eventOptions);
     // The site uses pushState and sometimes runs it without changing the DOM.
     let url = location.href;
-    setInterval(() => {
+    urlPoll = setInterval(() => {
+      if (!chrome.runtime?.id) {
+        retire();
+        return;
+      }
       if (url === location.href) return;
       url = location.href;
       schedule();

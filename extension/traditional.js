@@ -4074,6 +4074,7 @@ globalThis.FilterBladeZhTraditional = Object.freeze({
     "Muttering Essence of Sorrow": "哀惜之呢喃精髓",
     "Muttering Essence of Torment": "折磨之呢喃精髓",
     "Muttering Essence of Woe": "悲痛之呢喃精髓",
+    "Mycelium Core": "菌潮核心",
     "Mysterious Incubator": "神祕的培育器",
     "Mysterious Wombgift": "神秘之胎贈",
     "Mystery Leaguestone": "神秘聯盟石",

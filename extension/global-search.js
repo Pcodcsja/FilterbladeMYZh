@@ -4,6 +4,10 @@
   const prototype = globalThis.GlobalUserSearch?.prototype;
   if (!prototype?.findAllWith || !prototype.doSearch || !prototype.openSuggestions || !prototype.onKeyInput) return;
 
+  const cleanupKey = Symbol.for("filterblade-zh.search-cleanup");
+  prototype[cleanupKey]?.();
+  const lifetime = new AbortController();
+  const eventOptions = { signal: lifetime.signal };
   const nativeSearch = prototype.doSearch;
   const nativeSuggestions = prototype.openSuggestions;
   const nativeKeyInput = prototype.onKeyInput;
@@ -69,7 +73,7 @@
         return [];
       }
     }));
-    if (searches.get(search) !== request || !results.isConnected || !isPoe1()) return;
+    if (lifetime.signal.aborted || searches.get(search) !== request || !results.isConnected || !isPoe1()) return;
 
     const matches = [];
     for (const [index, group] of grouped.entries()) {
@@ -121,7 +125,7 @@
 
   document.addEventListener("compositionstart", event => {
     if (event.target.matches?.(searchSelector)) composing.add(event.target);
-  });
+  }, eventOptions);
 
   function updateFromInput(event) {
     const input = event.target;
@@ -139,13 +143,20 @@
   document.addEventListener("compositionend", event => {
     composing.delete(event.target);
     updateFromInput(event);
-  });
-  document.addEventListener("input", updateFromInput);
-  document.addEventListener("paste", updateFromInput);
+  }, eventOptions);
+  document.addEventListener("input", updateFromInput, eventOptions);
+  document.addEventListener("paste", updateFromInput, eventOptions);
   document.addEventListener("keydown", event => {
     const input = event.target;
     if (!input.matches?.(searchSelector)) return;
     if (event.isComposing || event.keyCode === 229 || composing.has(input)) composingKeys.add(input);
     else composingKeys.delete(input);
-  }, true);
+  }, { ...eventOptions, capture: true });
+
+  prototype[cleanupKey] = () => {
+    lifetime.abort();
+    prototype.doSearch = nativeSearch;
+    prototype.openSuggestions = nativeSuggestions;
+    prototype.onKeyInput = nativeKeyInput;
+  };
 })();

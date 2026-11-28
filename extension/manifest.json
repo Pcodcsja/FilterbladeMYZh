@@ -1,11 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "FilterBlade PoE1 中文",
-  "version": "1.4.1",
+  "name": "FilterBlade 中文",
+  "version": "1.4.12",
   "description": "在 FilterBlade 的 PoE1 编辑界面切换国服简体中文、台服繁體中文、英文和字体。",
-  "permissions": ["storage"],
+  "permissions": ["storage", "scripting"],
+  "host_permissions": ["https://www.filterblade.xyz/*", "https://filterblade.xyz/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
-    "default_title": "FilterBlade PoE1 中文",
+    "default_title": "FilterBlade 中文",
     "default_popup": "popup.html"
   },
   "content_scripts": [{

@@ -12,9 +12,11 @@
 body { width: 270px; margin: 0; }
 main { border-top: 3px solid #bd995c; padding: 14px 18px 17px; }
 h1 { margin: 0 0 13px; font-size: 19px; }
-h1 span, a { color: #e2be7e; }
+a { color: #e2be7e; text-underline-offset: 3px; }
 label { display: block; margin-bottom: 5px; font-weight: 600; }
 select { width: 100%; padding: 6px 8px; margin-bottom: 12px; font: inherit; color: inherit; background: #282320; border: 1px solid #73644c; border-radius: 4px; }
 p { margin: 7px 0 12px; color: #c5bcaf; font-size: 12px; }
-.author-watermark { margin-top: 9px; text-align: right; color: #b6a58d; font-size: 11px; letter-spacing: .04em; }
-a { text-underline-offset: 3px; }
+.game-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.game-links a { padding: 5px 4px; background: #282320; border: 1px solid #73644c; border-radius: 4px; text-align: center; text-decoration: none; font-weight: 600; }
+.game-links a:hover { background: #3b3024; }
+.footer-links { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 11px; }
