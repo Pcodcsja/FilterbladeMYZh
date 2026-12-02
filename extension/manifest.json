@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "FilterBlade 中文",
-  "version": "1.4.12",
-  "description": "在 FilterBlade 的 PoE1 编辑界面切换国服简体中文、台服繁體中文、英文和字体。",
+  "version": "1.5.8",
+  "description": "在 FilterBlade 的 PoE1 和 PoE2 编辑界面切换国服简体中文、台服繁體中文、英文和字体。",
   "permissions": ["storage", "scripting"],
   "host_permissions": ["https://www.filterblade.xyz/*", "https://filterblade.xyz/*"],
   "background": {
@@ -15,7 +15,7 @@
   "content_scripts": [{
     "matches": ["https://www.filterblade.xyz/*", "https://filterblade.xyz/*"],
     "css": ["fonts.css", "content.css"],
-    "js": ["preferences.js", "ui.js", "terms.js", "effects.js", "traditional.js", "content.js"],
+    "js": ["preferences.js", "ui.js", "terms.js", "effects.js", "traditional.js", "poe2-terms.js", "poe2-ui.js", "poe2-effects.js", "content.js"],
     "run_at": "document_idle"
   }, {
     "matches": ["https://www.filterblade.xyz/*", "https://filterblade.xyz/*"],

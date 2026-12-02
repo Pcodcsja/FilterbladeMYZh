@@ -8,6 +8,9 @@
   const terms = globalThis.FilterBladeZhTerms;
   const effects = globalThis.FilterBladeZhEffects;
   const traditional = globalThis.FilterBladeZhTraditional;
+  const poe2Terms = globalThis.FilterBladeZhPoe2Terms;
+  const poe2Ui = globalThis.FilterBladeZhPoe2Ui;
+  const poe2Effects = globalThis.FilterBladeZhPoe2Effects;
   const preferences = globalThis.FilterBladeZhPreferences;
   const taiwanPhrases = {
     "异界图鉴": "輿圖", "丝线": "綢帶", "黑影巫会": "巫影密會", "内脏": "臟器",
@@ -41,11 +44,14 @@
   const taiwanPattern = new RegExp(`${Object.keys(taiwanPhrases).join("|")}|[\\u3400-\\u9fff]`, "g");
   const effectContent = Symbol("effect text");
   const effectLabel = "label.VisualUtilityItemHoverBoxLabel[style*='pre-line']";
+  const toastSelector = "#smallMessageBoxContainer .smallMessageBox";
+  const conditionPicker = ".ModalBox_Content:has([id^=ElementAdderS_AddStatButtons])";
   const attributes = ["title", "aria-label", "placeholder"];
   const baseInput = ".VC_SortableListTextInput";
   const baseSuggestion = ".SortableList_SuggestionContainer > datalist > option";
+  const currentFilterName = "#ScreenTitle_GlobalCurrentFilterName";
   const matrixOption = ".ItemProgression_DropDownContainer select[id^=controlDropdown] option";
-  const matrixHeading = `${matrixOption}[disabled]:not([value])`;
+  const matrixImplicitOption = `${matrixOption}:not([value])`;
   const simulatorOption = "#LS_ItemConfig_SidePanel select[id^=LootSim_ItemPreviewer_DropDown] option";
   const simulatorCategories = {
     "Coverns of Umbra": ["黑影巫会", "巫影密會"],
@@ -102,11 +108,35 @@
     BaseDefencePercentile: "基础防御百分位",
     "Cluster Enchant": "星团珠宝附魔",
   };
+  const conditionLabels = {
+    Basics: "基础属性",
+    Flags: "物品状态",
+    Defences: "防御属性",
+    "Implicits, Influences & Mods": "固定词缀、势力与词缀",
+    BaseType: "基底类型",
+    DropLevel: "掉落等级",
+    Width: "物品宽度",
+    Height: "物品高度",
+    AnyEnchantment: simulatorLabels.AnyEnchantment,
+    HasImplicitMod: simulatorLabels.HasImplicitMod,
+    BaseEnergyShield: "基础能量护盾",
+    BaseEvasion: "基础闪避值",
+    BaseArmour: "基础护甲",
+    HasExplicitMod: "指定显式词缀",
+    UnidentifiedItemTier: "未鉴定阶级",
+    CorruptedMods: simulatorLabels.CorruptedMods,
+  };
+  const conditionEditorAliases = {
+    "Base ES": "BaseEnergyShield",
+    "Unid.Tier": "UnidentifiedItemTier",
+    Corrupts: "CorruptedMods",
+  };
   const attributeSelector = attributes.map(name => `[${name}]`).join(",");
   const blocked = [
-    "script", "style", "template", "noscript", "svg", "canvas", "textarea:not([id^=popUpSaveStateInput_description])", "pre", "code",
+    "script", "style", "template", "noscript", "svg:not(.LootSimulatorGenerateButtonDiv svg)",
+    ".LootSimulatorGenerateButtonDiv svg > :not(title)", "canvas", "textarea:not([id^=popUpSaveStateInput_description])", "pre", "code",
     "[contenteditable]", "[role=textbox]", ".CodeMirror", ".monaco-editor", ".ace_editor",
-    ".VisualUtilityItemHoverFilterEntryDiv", "#ScreenTitle_GlobalCurrentFilterName",
+    ".VisualUtilityItemHoverFilterEntryDiv",
     "[id^=profileSaveStateName]", "[data-presetid] > label:nth-of-type(-n+2)",
     "#dlScreen_SelectSyncTarget option:not([value=new], [value=null])",
   ].join(",");
@@ -115,6 +145,7 @@
     ".VisualUtilityItemHoverDiv > div:first-child > .VisualUtilityItemHoverBoxLabel",
     ".VisualControlSortableList [data-sortlistelevalue] > div > label",
     ".BTM_TableCell .ItemProgression_ItemLabel",
+    ".ItemProgression_ItemListContainer .ItemProgression_ItemLabel",
   ].join(",");
   const appearanceWords = {
     Large: "大型", Medium: "中型", Small: "小型", Red: "红色", Green: "绿色", Blue: "蓝色",
@@ -178,6 +209,7 @@
   const elapsedUnits = { day: "天", hour: "小时", minute: "分钟", second: "秒" };
   const classLabels = {
     "1H Melee": "单手近战武器", "2H Melee": "双手近战武器",
+    "Caster Weapon": "施法武器", "Melee Weapon": "近战武器",
     "Caster And Ranged Weapon": "施法与远程武器", Armour: "护甲", Jewellery: "饰品",
     "All Gear": "所有装备", "All Gear Classes Plus Jewel": "所有装备类别及珠宝",
     "Cursed Ducat": "受诅咒的达克特", "Misc Map Items": "其他地图物品",
@@ -195,21 +227,19 @@
   let language = "zh-CN";
   let font = "system";
   let active = null;
+  let activeGame = null;
   let scheduled = false;
   let needsPrune = false;
 
-  function isPoe1() {
+  function siteGame() {
     const query = new URLSearchParams(location.search);
-    const game = query.get("game");
-    if (game) return game === "Poe1";
-    // FilterBlade uses the last game on links without the game parameter.
-    const selected = document.getElementById("gameTypeSelector")?.value;
-    if (selected) return selected === "Poe1";
+    let game = query.get("game") || document.getElementById("gameTypeSelector")?.value;
     try {
-      return localStorage.getItem("lastGameType") === "Poe1";
+      game ||= localStorage.getItem("lastGameType");
     } catch {
-      return false;
+      // The URL or game selector may still supply the game.
     }
+    return game === "Poe1" || game === "Poe2" ? game : null;
   }
 
   function localize(text, locale = active) {
@@ -217,55 +247,95 @@
     return text.replace(taiwanPattern, part => taiwanPhrases[part] ?? traditional.characters[part] ?? part);
   }
 
-  function itemTerm(key, locale = active) {
+  function itemTerm(key, locale = active, game = activeGame) {
+    if (game === "Poe2") {
+      return Object.hasOwn(poe2Terms, key) ? poe2Terms[key][locale === "zh-TW" ? 1 : 0] ?? undefined : undefined;
+    }
     const map = /^Map \(Tier (\d+)\)$/.exec(key);
     if (map) return localize(`地图（${map[1]} 阶）`, locale);
     if (locale === "zh-TW" && Object.hasOwn(traditional.terms, key)) return traditional.terms[key];
     return Object.hasOwn(terms, key) ? localize(terms[key], locale) : undefined;
   }
 
+  function poe2Label(key) {
+    if (activeGame !== "Poe2") return;
+    const tw = active === "zh-TW";
+    const label = poe2Ui[key.toLowerCase()]?.[tw ? 2 : 1];
+    if (label) return label;
+    const gem = /^(Skill|Spirit) Gems, Progression, Level (\d+)$/.exec(key);
+    if (gem) {
+      const name = gem[1] === "Skill" ? (tw ? "技能寶石" : "技能宝石") : (tw ? "精魂寶石" : "精魂宝石");
+      return tw ? `進度：${gem[2]} 級${name}` : `进度：${gem[2]} 级${name}`;
+    }
+    const salvage = /^Salvages into: (1|2\+) (Whetstones?|Etchers?|Armourers?|Glassblowers?)$/.exec(key);
+    if (salvage) {
+      const names = {
+        Whetstone: "Blacksmith's Whetstone", Etcher: "Arcanist's Etcher",
+        Armourer: "Armourer's Scrap", Glassblower: "Glassblower's Bauble",
+      };
+      const name = itemTerm(names[salvage[2].replace(/s$/, "")]);
+      if (!name) return;
+      const count = salvage[1] === "1" ? "1" : "至少 2";
+      return tw ? `分解可得 ${count} 個${name}` : `拆解可得 ${count} 个${name}`;
+    }
+  }
+
+  function poe2Effect(value) {
+    const key = value.replace(/\\n/g, " ").replace(/’/g, "'").replace(/[–—]/g, "-")
+      .trim().replace(/\s+/g, " ").toLowerCase().replace(/\.+$/, "");
+    return Object.hasOwn(poe2Effects, key) ? poe2Effects[key][active === "zh-TW" ? 1 : 0] : undefined;
+  }
+
   const searchQueryEvent = "filterblade-zh:search-query";
   const searchResultEvent = "filterblade-zh:search-aliases";
   const hanText = /\p{Script=Han}/u;
-  let searchAliases;
+  const searchAliases = new Map();
 
   function normalizeSearchText(text) {
     return text.trim().toLowerCase().replace(/\p{Script=Han}/gu, character =>
       character === "圣" ? "聖" : traditional.characters[character] ?? character);
   }
 
-  function getSearchAliases() {
-    if (searchAliases) return searchAliases;
-    const keys = new Set([...Object.keys(terms), ...Object.keys(traditional.terms)]);
+  function getSearchAliases(game) {
+    if (searchAliases.has(game)) return searchAliases.get(game);
+    const keys = new Set(game === "Poe2" ? Object.keys(poe2Terms) :
+      [...Object.keys(terms), ...Object.keys(traditional.terms)]);
     const locales = ["zh-CN", "zh-TW"];
     const index = [];
     const add = (name, labels) => {
       const aliases = labels.map(label => label && hanText.test(label) ? normalizeSearchText(label) : undefined);
       if (aliases.some(Boolean)) index.push({ name, labels, aliases });
     };
-    for (const name of keys) add(name, locales.map(locale => itemTerm(name, locale)));
+    for (const name of keys) add(name, locales.map(locale => itemTerm(name, locale, game)));
     for (const [name, translation] of Object.entries({ ...ui, ...ruleLabels })) {
       if (keys.has(name) || name.length > 65 || translation.length > 45) continue;
+      if (game === "Poe2" && (Object.hasOwn(poe2Ui, name.toLowerCase()) || terms[name] === translation)) continue;
       add(name.replace(/:$/, ""), locales.map(locale =>
-        localize(translation, locale).replace(/\{([^{}]+)\}/g, (_, key) => itemTerm(key, locale) ?? key)));
+        localize(translation, locale).replace(/\{([^{}]+)\}/g, (_, key) => itemTerm(key, locale, game) ?? key)));
     }
-    searchAliases = index;
+    if (game === "Poe2") {
+      for (const [name, ...labels] of Object.values(poe2Ui)) {
+        if (!keys.has(name) && name.length <= 65) add(name, labels);
+      }
+    }
+    searchAliases.set(game, index);
     return index;
   }
 
   function onSearchQuery(event) {
-    if (!isPoe1() || typeof event.detail !== "string" || event.detail.length > 100 || !hanText.test(event.detail)) return;
+    const game = siteGame();
+    if (!game || typeof event.detail !== "string" || event.detail.length > 100 || !hanText.test(event.detail)) return;
     const query = normalizeSearchText(event.detail);
     const primary = language === "zh-TW" ? 1 : 0;
     const matches = new Map();
-    for (const entry of getSearchAliases()) {
+    for (const entry of getSearchAliases(game)) {
       for (const alias of entry.aliases) {
         const position = alias?.indexOf(query) ?? -1;
         if (position < 0) continue;
         const quality = alias === query ? 0 : position === 0 ? 1 : 2;
         const rank = quality * 1000 + alias.length;
         if (matches.has(entry.name) && matches.get(entry.name).rank <= rank) continue;
-        matches.set(entry.name, { name: entry.name, label: entry.labels[primary] ?? alias, rank });
+        matches.set(entry.name, { name: entry.name, label: entry.labels[primary] ?? entry.name, rank });
       }
     }
     const ranked = [...matches.values()].sort((left, right) => left.rank - right.rank);
@@ -275,28 +345,41 @@
   }
 
   function customizerPreviewName(key) {
+    // Some PoE2 rule previews reuse PoE1 example items.
+    if (activeGame === "Poe2" && (key === "Spectral Axe" || key === "Blight")) {
+      return itemTerm(key, active, "Poe1");
+    }
+    if (activeGame !== "Poe1") return;
     if (key === "Gambler") return itemTerm("The Gambler");
     if (key === "Maven's") return localize("贤主之邀");
   }
 
   function classLabel(key) {
-    if (key === "Misc Map Items") return localize(classLabels[key]);
+    if (activeGame === "Poe1" && key === "Misc Map Items") return localize(classLabels[key]);
     return itemTerm(key) ?? (Object.hasOwn(classLabels, key) ? localize(classLabels[key]) : undefined);
   }
 
   function optionLabel(option) {
-    if (option.matches(matrixHeading)) return getTranslation(option.textContent, option, true);
+    if (option.matches(matrixImplicitOption)) {
+      if (option.value === "None") return active === "zh-TW" ? "無" : "无";
+      return classLabel(option.value) ?? getTranslation(option.textContent, option, true);
+    }
     if (!option.matches(simulatorOption)) return itemTerm(option.value);
     const key = option.textContent.trim();
     if (Object.hasOwn(simulatorLabels, key)) return localize(simulatorLabels[key]);
-    return classLabel(key) ?? (Object.hasOwn(ui, key) ? localize(ui[key]) : undefined);
+    return poe2Label(key) ?? classLabel(key) ?? (Object.hasOwn(ui, key) ? localize(ui[key]) : undefined);
   }
 
   function translateClassControl(key, scope) {
     if (scope.closest("button[id^=CheckBoxButtonCompactBtn]")) {
-      const labels = key.split(", ");
+      if (key === "Select Class") return active === "zh-TW" ? "選擇物品種類" : "选择物品类别";
+      const summary = /^(.+) and (\d+) other(?:s|\(s\))?$/.exec(key);
+      const labels = (summary?.[1] ?? key).split(", ");
       const translated = labels.map(classLabel);
-      if (translated.some(Boolean)) return translated.map((label, index) => label ?? labels[index]).join("、");
+      if (summary || translated.some(Boolean)) {
+        const names = translated.map((label, index) => label ?? labels[index]).join("、");
+        return summary ? names + localize(`及其他 ${summary[2]} 类`) : names;
+      }
     }
     if (scope.closest(".CheckBoxButtons")) {
       if (key.endsWith(":")) {
@@ -318,7 +401,7 @@
   }
 
   function onBaseSubmit(event) {
-    if (!active || !isPoe1() || !(event.target instanceof Element)) return;
+    if (!active || activeGame !== siteGame() || !(event.target instanceof Element)) return;
     const keyboard = event.type === "keyup";
     const input = keyboard
       ? event.target
@@ -469,7 +552,7 @@
   }
 
   function searchResultCaption(key) {
-    const caption = name => itemTerm(name) ?? (Object.hasOwn(ui, name) ? ui[name] : undefined) ??
+    const caption = name => itemTerm(name) ?? poe2Label(name) ?? (Object.hasOwn(ui, name) ? ui[name] : undefined) ??
       translateRuleTitle(name) ?? filterRuleCaption(name) ?? name;
     const rule = /^'(.+?)'(?: and (\d+) more)? in '(.+)'$/.exec(key);
     if (rule) return `${caption(rule[1])}${rule[2] ? `等 ${rule[2]} 项` : ""} · ${caption(rule[3])}`;
@@ -486,6 +569,47 @@
     if (!key) return value;
     let translation;
 
+    if (activeGame === "Poe2" && allowTerms && scope.closest(".VisualUtilityItemHoverDiv, #hoverBox")) {
+      const detail = poe2Effect(key);
+      if (detail) return replaceText(value, detail);
+    }
+    const gameLabel = poe2Label(key);
+    if (gameLabel) return replaceText(value, gameLabel);
+    if (Object.hasOwn(conditionLabels, key) &&
+      scope.matches(`${conditionPicker} .VisualUtilityTitle, ${conditionPicker} button[id^=ElementAdderS_AddStatButtons]`)) {
+      return replaceText(value, localize(conditionLabels[key]));
+    }
+    if (scope.matches(".customizerLeftTitleWidth")) {
+      const field = /^• (.+):$/.exec(key)?.[1];
+      const name = Object.hasOwn(conditionEditorAliases, field) ? conditionEditorAliases[field] : field;
+      if (Object.hasOwn(conditionLabels, name)) return replaceText(value, localize(`• ${conditionLabels[name]}：`));
+      if (field === "Mods") return replaceText(value, localize("• 显式词缀："));
+    }
+    if (activeGame === "Poe2" && scope.matches("select[id^=EntrySelector] option")) {
+      const target = /^Override: (.+) \(and all rules below\)$/.exec(key);
+      const label = target && poe2Label(target[1]);
+      if (label) return replaceText(value, localize("覆盖：") + label + localize("（及下方所有规则）"));
+    }
+    if (activeGame === "Poe2" && key.startsWith("#") && scope.closest(".ModalBox_Content")) {
+      const target = /^(#\d+): (.+)$/.exec(key);
+      const label = target && poe2Label(target[2]);
+      if (label) return replaceText(value, `${target[1]}：${label}`);
+    }
+    if (activeGame === "Poe2" && scope.closest(".StyleColorPickerContainer")) {
+      if (scope.matches(".SoundLabel")) {
+        const rule = /^"([^"]+)"( and)?$/.exec(key);
+        if (rule) {
+          const label = poe2Label(rule[1]) ?? itemTerm(rule[1]) ?? rule[1];
+          return replaceText(value, `「${label}」${rule[2] ? "及" : ""}`);
+        }
+      }
+      if (scope.matches(".VC_ColorPickerLabel")) {
+        const count = /^(\d+) other rule(?:s|\(s\))?$/.exec(key);
+        if (count) {
+          return replaceText(value, active === "zh-TW" ? `其他 ${count[1]} 條規則` : `其他 ${count[1]} 条规则`);
+        }
+      }
+    }
     if (scope.closest(".LootSimulatorItemTypeButton") && Object.hasOwn(simulatorCategories, key)) {
       return replaceText(value, simulatorCategories[key][active === "zh-TW" ? 1 : 0]);
     }
@@ -493,6 +617,15 @@
       return replaceText(value, localize(simulatorLabels[key]));
     }
     if (scope.closest("[id^=VisualEditor_]")) {
+      if (scope.matches("[id^=VisualEditor_EntryStyleName]") && key.startsWith("theme: ")) {
+        const names = key.slice("theme: ".length).split("/");
+        const labels = names.map(name => {
+          const title = name.trim();
+          if (title === "custom") return localize("自定义");
+          return poe2Label(title) ?? (Object.hasOwn(ui, title) ? localize(ui[title]) : title);
+        });
+        return replaceText(value, localize("主题：") + labels.join("／"));
+      }
       const appearance = /^(Size|Color|Shape): (.+)$/.exec(key);
       if (appearance) {
         const [, field, original] = appearance;
@@ -536,6 +669,13 @@
           return replaceText(value, localize(parts.filter(Boolean).join("，")));
         }
       }
+    }
+    if (scope.matches("label[id^=AccordionButtonChangedCounterText]") && /^changes?$/.test(key)) {
+      return replaceText(value, active === "zh-TW" ? "項變更" : "项改动");
+    }
+    if (scope.matches(currentFilterName)) {
+      const count = /^\((\d+) changes?\)$/.exec(key);
+      return count ? replaceText(value, `（${count[1]} ${active === "zh-TW" ? "項變更" : "项改动"}）`) : value;
     }
     const control = translateClassControl(key, scope);
     if (control) return replaceText(value, control);
@@ -599,8 +739,8 @@
       translation = "裂界者";
     }
     if (!translation && Object.hasOwn(ui, key)) {
-      if (active === "zh-TW" && ui[key] === terms[key] && Object.hasOwn(traditional.terms, key)) {
-        return replaceText(value, traditional.terms[key]);
+      if (ui[key] === terms[key]) {
+        return replaceText(value, itemTerm(key));
       }
       translation = ui[key];
     }
@@ -685,15 +825,27 @@
     if (previous?.translated === label.textContent) return true;
     const children = [...label.childNodes];
     if (children.some(node => node.nodeType !== Node.TEXT_NODE && node.nodeName !== "BR")) return false;
-    const key = children.map(node => node.nodeName === "BR" ? " " : node.data)
-      .join("").trim().replace(/\s+/g, " ").toLowerCase();
-    if (!Object.hasOwn(effects, key)) {
+    const text = children.map(node => node.nodeName === "BR" ? "\n" : node.data).join("");
+    let translated;
+    if (activeGame === "Poe2") {
+      translated = poe2Effect(text);
+      if (!translated) {
+        const lines = text.split(/\\n|\r?\n/);
+        const localized = lines.map(poe2Effect);
+        if (localized.some(Boolean)) translated = localized.map((line, index) => line ?? lines[index]).join("\n");
+      }
+    } else {
+      const key = text.trim().replace(/\s+/g, " ").toLowerCase();
+      if (Object.hasOwn(effects, key)) {
+        translated = active === "zh-TW" && Object.hasOwn(traditional.effects, key)
+          ? traditional.effects[key] : localize(effects[key]);
+      }
+    }
+    if (!translated || translated === text) {
       entries?.delete(effectContent);
       if (entries?.size === 0) originals.delete(label);
       return false;
     }
-    const translated = active === "zh-TW" && Object.hasOwn(traditional.effects, key)
-      ? traditional.effects[key] : localize(effects[key]);
     const changes = entries ?? new Map();
     changes.set(effectContent, { source: children, translated });
     originals.set(label, changes);
@@ -702,10 +854,13 @@
   }
 
   function updateToast(toast) {
-    const text = toast.innerText.trim();
+    const text = toast.innerText.trim().replace(/\s+/g, " ");
     const warning = /^Your browser extension might be causing issues: Failed to fetch(?: \(x(\d+)\))?$/.exec(text);
-    if (warning) {
-      toast.setAttribute("data-filterblade-zh-toast", localize(`浏览器扩展可能影响了网页。\n请求失败${warning[1] ? `（×${warning[1]}）` : ""}`));
+    const translation = warning
+      ? localize(`浏览器扩展可能影响了网页。\n请求失败${warning[1] ? `（×${warning[1]}）` : ""}`)
+      : getTranslation(text, toast, false);
+    if (translation !== text) {
+      toast.setAttribute("data-filterblade-zh-toast", translation);
     } else {
       toast.removeAttribute("data-filterblade-zh-toast");
     }
@@ -717,6 +872,8 @@
     const previous = entries?.get(attribute);
     const current = read(node, attribute);
     const unsafe = !scope || scope.closest(blocked) ||
+      (scope.closest(currentFilterName) && (attribute || !scope.matches(currentFilterName) ||
+        node.previousSibling?.nodeName !== "BR")) ||
       (!attribute && scope.closest(`textarea, option:not([value]), ${simulatorOption}`));
 
     const suggestion = attribute === "label";
@@ -745,7 +902,7 @@
   function translateTree(root) {
     if (!root.isConnected) return;
     const element = root.nodeType === Node.TEXT_NODE ? root.parentElement : root;
-    const toast = element?.closest?.("#smallMessageBoxContainer .smallMessageBox");
+    const toast = element?.closest?.(toastSelector);
     if (toast) {
       updateToast(toast);
       return;
@@ -758,7 +915,8 @@
     if (root.nodeType !== Node.ELEMENT_NODE || root.closest(blocked)) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
-        if (node.nodeType === Node.ELEMENT_NODE && node.matches(blocked)) {
+        if ((node.nodeType === Node.ELEMENT_NODE && node.matches(blocked)) ||
+          node.parentElement?.matches(toastSelector)) {
           return NodeFilter.FILTER_REJECT;
         }
         return NodeFilter.FILTER_ACCEPT;
@@ -766,9 +924,9 @@
     });
     for (let node = root; node; node = walker.nextNode()) {
       if (node.nodeType === Node.TEXT_NODE) update(node);
-      else if (node.matches("#smallMessageBoxContainer .smallMessageBox")) updateToast(node);
+      else if (node.matches(toastSelector)) updateToast(node);
       else if (node.matches(effectLabel) && updateEffect(node)) continue;
-      else if (node.matches(`${matrixHeading}, ${simulatorOption}`) ||
+      else if (node.matches(`${matrixImplicitOption}, ${simulatorOption}`) ||
         (node.matches(baseSuggestion) && isBaseInput(node.parentElement.previousElementSibling))) {
         update(node, "label");
       }
@@ -789,17 +947,18 @@
     scheduled = false;
     if (lifetime.signal.aborted) return;
     const root = document.documentElement;
-    const poe1 = isPoe1();
-    const nextFont = poe1 && font !== "system" ? font : null;
+    const game = siteGame();
+    const nextFont = game && font !== "system" ? font : null;
     const fontAttribute = "data-filterblade-zh-font";
     if (root.getAttribute(fontAttribute) !== nextFont) {
       if (nextFont) root.setAttribute(fontAttribute, nextFont);
       else root.removeAttribute(fontAttribute);
     }
-    const next = language !== "en" && poe1 ? language : null;
-    if (active !== next) {
+    const next = language !== "en" && game ? language : null;
+    if (active !== next || activeGame !== game) {
       for (const [node, entries] of originals) restore(node, entries);
       active = next;
+      activeGame = game;
       root.classList.toggle("filterblade-zh-active", Boolean(active));
       if (active) {
         root.setAttribute("data-filterblade-zh-language", active);

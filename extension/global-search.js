@@ -20,8 +20,9 @@
   const composingKeys = new WeakSet();
   const hanText = /\p{Script=Han}/u;
 
-  function isPoe1() {
-    return globalThis.gFilterBlade?.getGameType?.() === "Poe1";
+  function siteGame() {
+    const game = globalThis.gFilterBlade?.getGameType?.();
+    return game === "Poe1" || game === "Poe2" ? game : null;
   }
 
   function aliasesFor(query) {
@@ -54,8 +55,10 @@
   }
 
   async function searchChinese(search, query, container, reopen = false) {
+    const game = siteGame();
     const previous = searches.get(search);
-    if (!reopen && previous?.query === query && previous.container === container && previous.results.isConnected) return;
+    if (!reopen && previous?.game === game && previous.query === query &&
+        previous.container === container && previous.results.isConnected) return;
 
     const results = document.createElement("div");
     results.style.textAlign = "center";
@@ -63,7 +66,7 @@
     else search.createResultDisplayContainer().append(results);
     search.firstResultButton = null;
 
-    const request = { query, container, results };
+    const request = { game, query, container, results };
     searches.set(search, request);
     const aliases = aliasesFor(query);
     const grouped = await Promise.all(aliases.map(async alias => {
@@ -73,7 +76,7 @@
         return [];
       }
     }));
-    if (lifetime.signal.aborted || searches.get(search) !== request || !results.isConnected || !isPoe1()) return;
+    if (lifetime.signal.aborted || searches.get(search) !== request || !results.isConnected || siteGame() !== game) return;
 
     const matches = [];
     for (const [index, group] of grouped.entries()) {
@@ -100,18 +103,18 @@
   }
 
   prototype.doSearch = function (query, container) {
-    if (isPoe1() && hanText.test(query)) return searchChinese(this, query.trim(), container);
+    if (siteGame() && hanText.test(query)) return searchChinese(this, query.trim(), container);
     searches.delete(this);
     return nativeSearch.apply(this, arguments);
   };
 
   prototype.openSuggestions = function (container, input) {
-    if (isPoe1() && hanText.test(input?.value)) return searchChinese(this, input.value.trim(), container, true);
+    if (siteGame() && hanText.test(input?.value)) return searchChinese(this, input.value.trim(), container, true);
     return nativeSuggestions.apply(this, arguments);
   };
 
   prototype.onKeyInput = function (event, container) {
-    if (isPoe1() && event?.target?.matches(searchSelector)) {
+    if (siteGame() && event?.target?.matches(searchSelector)) {
       const input = event.target;
       if (event.isComposing || event.keyCode === 229 || composing.has(input) || composingKeys.delete(input)) return;
       if (hanText.test(input.value)) {
@@ -129,7 +132,7 @@
 
   function updateFromInput(event) {
     const input = event.target;
-    if (!input.matches?.(searchSelector) || !isPoe1() || event.isComposing || composing.has(input)) return;
+    if (!input.matches?.(searchSelector) || !siteGame() || event.isComposing || composing.has(input)) return;
     const search = globalThis.gFilterBlade?.loggedGlobals?.globalUserSearch;
     if (!search) return;
     if (hanText.test(input.value)) {

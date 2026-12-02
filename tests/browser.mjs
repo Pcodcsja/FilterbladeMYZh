@@ -196,6 +196,9 @@ try {
       <label class="VisualUtilityItemLabel">Superior Murder Mitts (Tier 2)</label>
       <label id="threadTest" class="VisualUtilityItemLabel">Abyss Thread</label>
       <label id="sacredTest" class="VisualUtilityItemLabel">Sacred Orb</label>
+      <label id="waystoneTest" class="VisualUtilityItemLabel">Waystone (Tier 15)</label>
+      <label id="poe2GroupTest">Waystones, Tablets &amp; Content Keys</label>
+      <label id="poe2EffectTest" class="VisualUtilityItemHoverBoxLabel" style="white-space: pre-line">Armour: +20 to maximum Runic Ward<br>Armour (Bonded): 15% increased Global Armour, Evasion and Energy Shield</label>
       <label id="ancientTest" class="VisualUtilityItemLabel">Ancient Orb</label>
       <label id="baseTest" class="VisualUtilityItemLabel">Murder Mitts</label>
       <label id="twOnlyTest" class="VisualUtilityItemLabel">Veiled Scarab</label>
@@ -238,6 +241,15 @@ try {
         ${["Coursing Current Support", "Communion Support", "Crystalfall Support", "Item Quantity Support", "Pact of Beidat", "Pact of Ghorr", "Pact of K'Tash", "Pact of Lycia"].map(name => `<div data-sortlistelevalue="${name}"><div><label>${name}</label></div></div>`).join("")}
       </div>
       <label id="effectTest" class="VisualUtilityItemHoverBoxLabel" style="white-space: pre-line">Creates an imprint of an item for later restoration<br>The imprint can't be applied to Fractured Items</label>
+      <div id="visualOuterDiv"><label id="placeholderAxe" class="VisualUtilityItemLabel">Spectral Axe</label></div>
+      <button id="CheckBoxButtonCompactBtnTest">Bows, Quivers and 2 other(s)</button>
+      <div class="CheckBoxButtons"><span id="casterHeadingTest">Caster Weapon:</span></div>
+      <div id="VisualEditor_EntryStyleNameTest">theme: custom</div>
+      <select id="EntrySelectorTest"><option value="c21.leveling.rares.armors">Override: Leveling - Rares - Armour Pieces (and all rules below)</option></select>
+      <div id="smallMessageBoxContainer">
+        <div class="smallMessageBox" id="uploadSuccessTest"><label>Successfully uploaded filter! It should arrive inGame instantly. Check the inGame 'Last Update' date of the filter to verify you're actually using the new version.</label></div>
+        <div class="smallMessageBox" id="savingCompleteTest"><label>Saving complete!</label></div>
+      </div>
       <div class="VisualUtilityItemHoverFilterEntryDiv">Hide</div>\`;
     document.body.append(fixture);
   })()`);
@@ -369,10 +381,50 @@ try {
   await setFont("pico");
   await until(page, "document.documentElement.dataset.filterbladeZhFont === 'pico'");
   await page.evaluate("history.pushState({}, '', '?game=Poe2')");
-  await until(page, `${fixture("button")}.textContent === 'Review changes'`);
-  assert.equal(await page.evaluate("document.documentElement.hasAttribute('data-filterblade-zh-font')"), false);
+  await until(page, `${fixture("#waystoneTest")}.textContent === '引路石（ 15 阶）'`);
+  const customRuleLabels = ["#placeholderAxe", "#CheckBoxButtonCompactBtnTest", "#casterHeadingTest",
+    "#VisualEditor_EntryStyleNameTest", "#EntrySelectorTest option"];
+  const ruleCopy = `[${customRuleLabels.map(selector => `${fixture(selector)}.textContent`).join(", ")}]`;
+  const toastCopy = selector => `${fixture(selector)}.dataset.filterbladeZhToast`;
+  assert.deepEqual(await page.evaluate(ruleCopy), ["幽魂之斧", "弓类、箭袋及其他 2 类", "施法武器：",
+    "主题：自定义", "覆盖：练级稀有防具（及下方所有规则）"]);
+  assert.equal(await page.evaluate(`${fixture("#EntrySelectorTest")}.value`), "c21.leveling.rares.armors");
+  assert.match(await page.evaluate(toastCopy("#uploadSuccessTest")), /^过滤器上传成功/);
+  assert.equal(await page.evaluate(toastCopy("#savingCompleteTest")), "保存完成！");
+  assert.equal(await page.evaluate(`${fixture("#savingCompleteTest")}.innerText`), "Saving complete!");
+  assert.equal(await page.evaluate(`${fixture("button")}.textContent`), "查看改动");
+  assert.equal(await page.evaluate(`${fixture("#poe2GroupTest")}.textContent`), "引路石、石板与玩法钥匙");
+  const poe2Effect = fixture("#poe2EffectTest");
+  assert.match(await page.evaluate(`${poe2Effect}.textContent`), /符文结界上限\n.*15%/);
+  assert.equal(await page.evaluate("document.documentElement.dataset.filterbladeZhFont"), "pico");
+  const aliasesFor = query => page.evaluate(`(() => {
+    let aliases;
+    document.addEventListener("filterblade-zh:search-aliases", event => {
+      aliases = JSON.parse(event.detail);
+    }, { once: true });
+    document.dispatchEvent(new CustomEvent("filterblade-zh:search-query", { detail: ${JSON.stringify(query)} }));
+    return aliases.map(alias => alias.name);
+  })()`);
+  assert.ok((await aliasesFor("換界石（階級 15）")).includes("Waystone (Tier 15)"));
+  assert.ok((await aliasesFor("引路石（ 15 阶）")).includes("Waystone (Tier 15)"));
+  await setLanguage("zh-TW");
+  await until(page, `${fixture("#waystoneTest")}.textContent === '換界石（階級 15）'`);
+  assert.deepEqual(await page.evaluate(ruleCopy), ["幽魂之斧", "弓、箭袋及其他 2 類", "施法武器：",
+    "主題：自訂", "覆蓋：練級稀有防具（及下方所有規則）"]);
+  assert.match(await page.evaluate(toastCopy("#uploadSuccessTest")), /^過濾器上傳成功/);
+  assert.equal(await page.evaluate(toastCopy("#savingCompleteTest")), "儲存完成！");
+  assert.equal(await page.evaluate(`${fixture("#poe2GroupTest")}.textContent`), "換界石、碑牌與玩法鑰匙");
+  assert.match(await page.evaluate(`${poe2Effect}.textContent`), /最大符文保護\n.*15%/);
+  await setLanguage("en");
+  await until(page, `${fixture("#waystoneTest")}.textContent === 'Waystone (Tier 15)'`);
+  assert.match(await page.evaluate(`${poe2Effect}.innerHTML`), /Runic Ward<br>Armour \(Bonded\)/);
+  await setLanguage("zh-CN");
+  await until(page, `${fixture("#waystoneTest")}.textContent === '引路石（ 15 阶）'`);
   await page.evaluate("history.back()");
-  await until(page, `${fixture("button")}.textContent === '查看改动'`);
+  await until(page, `location.search === '?game=Poe1' && ${fixture("#waystoneTest")}.textContent === 'Waystone (Tier 15)'`);
+  assert.equal(await page.evaluate(`${fixture("button")}.textContent`), "查看改动");
+  assert.equal(await page.evaluate(`${fixture("#poe2GroupTest")}.textContent`), "Waystones, Tablets & Content Keys");
+  assert.deepEqual(await aliasesFor("換界石（階級 15）"), []);
   assert.equal(await page.evaluate("document.documentElement.dataset.filterbladeZhFont"), "pico");
   await setFont("system");
   await page.evaluate("document.getElementById('extension-test').remove()");
@@ -839,7 +891,7 @@ try {
       }
     }
     assert.equal(await page.evaluate(compile), english, "Localized optional and miscellaneous rules changed filter output");
-    await page.evaluate(`(() => {
+    const stageCustomizerAudit = () => page.evaluate(`(() => {
       const audit = document.createElement("section");
       audit.id = "customizer-text-audit";
       audit.hidden = true;
@@ -865,6 +917,12 @@ try {
       }
       document.body.append(audit);
     })()`);
+    const readCustomizerAudit = () => page.evaluate(`(() => {
+      const labels = [...document.querySelectorAll("#customizer-text-audit > label")];
+      const missing = labels.filter(label => !/[\\u3400-\\u9fff]/.test(label.textContent));
+      return {count: labels.length, missing: [...new Set(missing.map(label => label.dataset.sourceText))]};
+    })()`);
+    await stageCustomizerAudit();
     for (const locale of ["zh-CN", "zh-TW"]) {
       await setLanguage(locale);
       const isTraditional = locale === "zh-TW";
@@ -873,11 +931,7 @@ try {
         isTraditional ? "1 檔：物品等級 84+，12 個天賦點" : "1 档：物品等级 84+，12 个天赋点",
         "幻色石",
       ]);
-      const audit = await page.evaluate(`(() => {
-        const labels = [...document.querySelectorAll("#customizer-text-audit > label")];
-        const missing = labels.filter(label => !/[\\u3400-\\u9fff]/.test(label.textContent));
-        return {count: labels.length, missing: [...new Set(missing.map(label => label.dataset.sourceText))]};
-      })()`);
+      const audit = await readCustomizerAudit();
       assert.ok(audit.count >= 1000, "Customizer audit did not load the expected rules and descriptions");
       assert.deepEqual(audit.missing, [], `Untranslated Customizer text in ${locale}`);
       console.log(`Verified ${audit.count} Customizer titles and description fragments in ${locale}`);
@@ -1017,11 +1071,116 @@ try {
     console.log("Verified bilingual global search, native English results, paste, IME confirmation, Enter to jump, and mobile results");
 
     await page.send("Page.navigate", { url: "https://www.filterblade.xyz/?game=Poe2" });
-    await until(page, "location.search === '?game=Poe2' && document.querySelector('#startBigBtn_Customizer')?.textContent.includes('Customize')", 35);
+    await page.send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 900, deviceScaleFactor: 1, mobile: false });
+    await until(page, "location.search === '?game=Poe2' && document.querySelector('#startBigBtn_Customizer')?.textContent.includes('自定义')", 35);
     await until(page, ready, 35);
     assert.equal(await page.evaluate("gFilterBlade.gameType"), "Poe2");
-    assert.equal(await page.evaluate("document.querySelector('#startBigBtn_Customizer').textContent.includes('自定义')"), false);
-    console.log("Verified live Customize, Simulate, Themes, Advanced and Export screens and a fresh PoE2 load");
+    await until(page, "!gFilterBlade.loggedGlobals.isMobile");
+    assert.equal(await page.evaluate("document.documentElement.dataset.filterbladeZhLanguage"), "zh-CN");
+    await page.evaluate("document.querySelector('#startBigBtn_Customizer').click()");
+    await until(page, "document.body.innerText.includes('引路石、石板与玩法钥匙')", 30);
+    await page.evaluate("[...document.querySelectorAll('.AccordionLabel')].find(e => e.textContent === '通货').parentElement.click()");
+    await until(page, "[...document.querySelectorAll('.VisualUtilityItemLabel')].some(e => e.textContent.trim() === '神圣石')");
+    await searchFor(desktopInput, "神圣石", "神圣石");
+    await searchFor(desktopInput, "神聖石", "神圣石");
+    await searchFor(desktopInput, "Divine Orb", "神圣石", true);
+    await page.evaluate("document.querySelector('#globalSearchInput').blur()");
+    await setLanguage("zh-TW");
+    await until(page, "document.body.innerText.includes('換界石、碑牌與玩法鑰匙')");
+    await until(page, "[...document.querySelectorAll('.VisualUtilityItemLabel')].some(e => e.textContent.trim() === '神聖石')");
+    for (const section of ["換界石、碑牌與玩法鑰匙", "換界石", "特殊換界石"]) {
+      await openSection(section);
+    }
+    await translated(ruleTitles, ["譫妄附魔（高檔）", "已汙染且有至少 7 條詞綴（高檔）"]);
+    await translated(".VisualUtilityItemLabel", ["換界石"]);
+    await translated("#visualOuterDiv", ["下方規則會醒目顯示其餘稀有換界石"]);
+    await setLanguage("zh-CN");
+    await translated(ruleTitles, ["惊悸迷雾附魔（高档）", "已腐化且有至少 7 条词缀（高档）"]);
+    await translated(".VisualUtilityItemLabel", ["引路石"]);
+    await translated("#visualOuterDiv", ["下方规则会高亮其余稀有引路石"]);
+    await stageCustomizerAudit();
+    const poe2Filter = await page.evaluate(compile);
+    for (const [locale, title, help, effect] of [
+      ["zh-TW", "15 階換界石", "用於處理上方規則未比對的其餘換界石", "重置一件物品上詞綴的數值"],
+      ["zh-CN", "15 阶引路石", "用于处理上方规则未匹配的其余引路石", "重置一件物品上的属性的数值"],
+    ]) {
+      await setLanguage(locale);
+      await translated("#customizer-text-audit > label", [title, help]);
+      const { count, missing } = await readCustomizerAudit();
+      assert.ok(count >= 570, "PoE2 Customizer audit did not load the expected rule tree");
+      assert.deepEqual(missing, [], `Untranslated PoE2 Customizer text in ${locale}`);
+      await page.evaluate("gFilterBlade.screenSelector.selectDiv('overview')");
+      await translated("#StyleSummaryDiv .VisualUtilityItemHoverBoxLabel[style*='pre-line']", [effect]);
+      assert.equal(await page.evaluate(compile), poe2Filter);
+      console.log(`Verified ${count} PoE2 Customizer text fragments and live item tooltips in ${locale}`);
+    }
+    await setLanguage("en");
+    await translated("#StyleSummaryDiv .VisualUtilityItemHoverBoxLabel[style*='pre-line']", [
+      "Randomises the numeric values of modifiers on an item",
+    ]);
+    assert.equal(await page.evaluate(compile), poe2Filter, "Localization changed the PoE2 filter output");
+
+    for (const [locale, copy] of [
+      ["zh-CN", ["禁断仪式", "出售用稀有物品：第 1 章", "优先显示所选装备类别", "带阶级的稀有物品",
+        "深色模式", "终局引路石", "配置掉落生成设置", "液化情感", "紧弦战弩", "已双重腐化"]],
+      ["zh-TW", ["禁忌儀式", "出售用稀有物品：第 1 章", "優先顯示所選裝備種類", "有階級的稀有物品",
+        "深色模式", "終局換界石", "設定掉落產生選項", "液態情感", "緊繃十字弓", "已雙重汙染"]],
+    ]) {
+      await setLanguage(locale);
+      const open = id => page.evaluate(`hideModalBox_Force(); document.getElementById('startBigBtn_${id}').click()`);
+      const clickModalButton = async label => {
+        const button = `[...document.querySelectorAll('.ModalBox_Content button')]
+          .find(button => button.getClientRects().length && (button.firstChild?.textContent.trim() === ${JSON.stringify(label)} ||
+            button.textContent.trim() === ${JSON.stringify(label)}))`;
+        await until(page, `Boolean(${button})`);
+        await page.evaluate(`${button}.click()`);
+      };
+      await open("BaseFilter");
+      await translated(modal, [copy[0]]);
+      for (const [mode, option] of [[locale === "zh-CN" ? "剧情" : "劇情", copy[1]],
+        [locale === "zh-CN" ? "终局" : "終局", copy[2]]]) {
+        await open("Wizard");
+        await clickModalButton(mode);
+        const sorceress = locale === "zh-CN" ? "魔巫" : "女術者";
+        await translated(".buildWizardButton", [sorceress]);
+        await page.evaluate(`[...document.querySelectorAll('.buildWizardButton')]
+          .find(button => button.getClientRects().length && button.textContent.trim() === ${JSON.stringify(sorceress)}).click()`);
+        await translated(modal, [option]);
+      }
+      await open("Strictness");
+      await clickModalButton(locale === "zh-CN" ? "高级模式" : "高級模式");
+      await translated(modal, [copy[3]]);
+      await open("Styles");
+      await translated("#Overview_BaseFilterOptionDarkMode", [copy[4]]);
+      await page.evaluate("hideModalBox_Force(); gFilterBlade.screenSelector.selectDiv('overview')");
+      await translated("#StyleSummaryDiv", [copy[5]]);
+      await page.evaluate("gFilterBlade.screenSelector.selectDiv('simulate')");
+      await translated("#LootSimulatorDiv svg > title", [copy[6]]);
+      await until(page, "document.querySelector('#LS_ConfigureItemBtn')?.getClientRects().length");
+      await until(page, "document.querySelector('#LS_Container .VisualUtilityItemLabel')?.getClientRects().length");
+      await page.evaluate("void gFilterBlade.lootSimulator.displayConfigPopUp()");
+      await translated(modal, [copy[7]]);
+      await page.evaluate(`hideModalBox_Force();
+        if (!document.getElementById('LootSim_ItemPreviewer_DropDowncategory')?.getClientRects().length) {
+          document.getElementById('LS_ConfigureItemBtn').click();
+        }`);
+      for (const [field, value] of [["category", "Caster & Ranged Weapons"], ["Class", "Crossbows"],
+        ["BaseType", "Tense Crossbow"], ["coreStatsRarity", "Rare"]]) {
+        const select = `document.getElementById('LootSim_ItemPreviewer_DropDown${field}')`;
+        await until(page, `Boolean(${select})`);
+        await page.evaluate(`(() => {
+          const select = ${select};
+          select.value = ${JSON.stringify(value)};
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        })()`);
+      }
+      const base = "document.getElementById('LootSim_ItemPreviewer_DropDownBaseType')";
+      await until(page, `${base}?.selectedOptions[0]?.label === ${JSON.stringify(copy[8])}`);
+      assert.equal(await page.evaluate(`${base}.value`), "Tense Crossbow");
+      await translated("#LS_ItemConfig_SidePanel", [copy[9]]);
+      await page.evaluate("gFilterBlade.screenSelector.selectDiv('start')");
+      console.log(`Verified PoE2 overview, setup dialogs and simulator controls in ${locale}`);
+    }
   }
 } finally {
   try { await call("Browser.close"); } catch { browser.kill(); }

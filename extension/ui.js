@@ -7,6 +7,12 @@ Overview	概览
 Customize	自定义
 Simulate	模拟掉落
 Themes	主题
+Uploading filter to PoE...	正在上传过滤器到 PoE…
+Successfully uploaded filter! It should arrive inGame instantly. Check the inGame 'Last Update' date of the filter to verify you're actually using the new version.	过滤器上传成功，通常可立即在游戏内使用。请查看过滤器的「上次更新」日期，确认已使用最新版本。
+Successfully uploaded filter! It should arrive inGame in 10-20 minutes. Check the inGame 'Last Update' date of the filter to verify you're actually using the new version.	过滤器上传成功，预计 10–20 分钟后可在游戏内使用。请查看过滤器的「上次更新」日期，确认已使用最新版本。
+Successfully updated filter! It should arrive inGame instantly. Check the inGame 'Last Update' date of the filter to verify you're actually using the new version.	过滤器更新成功，通常可立即在游戏内使用。请查看过滤器的「上次更新」日期，确认已使用最新版本。
+Successfully updated filter! It should arrive inGame in 10-20 minutes. Check the inGame 'Last Update' date of the filter to verify you're actually using the new version.	过滤器更新成功，预计 10–20 分钟后可在游戏内使用。请查看过滤器的「上次更新」日期，确认已使用最新版本。
+Saving complete!	保存完成！
 Advanced	高级
 Export	导出
 Export to PoE	导出到游戏
@@ -578,6 +584,22 @@ Alert Sound	提示音效
 Sound	音效
 Add rule	添加规则
 Add condition	添加条件
+NOT Identified	未鉴定
+NOT Mirrored	未镜像
+AnyEnchantment	有附魔
+NOT AnyEnchantment	无附魔
+HasImplicitMod	有固定词缀
+NOT HasImplicitMod	无固定词缀
+Accepts any Mods	接受任意词缀
+Enter Mods	输入词缀名称
+The "ItemLevel" of an item is the same as the level of the zone it dropped in.	物品等级通常取决于物品掉落时的区域等级。
+-> The level when it DID drop.	也就是物品实际掉落时的等级。
+If an item drops in a level 70 zone, its ItemLevel will be 70, no matter the BaseType or its DropLevel.	例如，按区域等级计算时，70 级区域掉落的物品等级为 70，与基底和掉落等级无关。
+Every BaseType has a "DropLevel" that determines the minimum zone level it requires to drop.	每种基底都有一个掉落等级，决定它从多少级的区域开始掉落。
+-> The level when it CAN drop.	也就是能够掉落的最低区域等级。
+A BaseType with DropLevel 50 can only drop in zones with level 50 or higher.	例如，掉落等级为 50 的基底只能在 50 级及以上的区域掉落。
+Magic and Rare items may drop with a Tier in the endgame. The highest tier is 5. Higher tier items have significantly better chances of rolling good mods and higher mod tiers!	终局掉落的魔法和稀有物品可能带有未鉴定阶级，最高为 5 阶。阶级越高，越容易获得优质和高阶词缀。
+Number of corrupted implicit mods.	腐化固定词缀的数量。
 Remove condition	移除条件
 Select target:	选择目标：
 Select all	全选
